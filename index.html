@@ -36,10 +36,10 @@
   <canvas id="hero-canvas" aria-hidden="true"></canvas>
 
   <div class="hero-hud" aria-hidden="true">
-    <span class="hud-clock" id="hero-clock">−1780 Myr</span>
+    <span class="hud-clock" id="hero-epoch">−800 Myr</span>
     <span class="hud-sub">from today</span>
-    <span class="hud-row">LMC → Milky Way <b id="hero-rmw">225 kpc</b></span>
-    <span class="hud-row">LMC → SMC <b id="hero-sep">26 kpc</b></span>
+    <span class="hud-row">LMC → Milky Way <b id="hero-rmw">—</b></span>
+    <span class="hud-row">LMC → SMC <b id="hero-sep">—</b></span>
   </div>
 
   <div class="hero-key" aria-hidden="true">
@@ -64,16 +64,23 @@
     </div>
   </div>
 
-  <div class="hero-controls">
-    <button type="button" id="hero-play" aria-pressed="true" aria-label="Pause the animation">Pause</button>
-    <label class="visually-hidden" for="hero-time">Time through the encounter</label>
-    <input type="range" id="hero-time" min="0" max="2000" step="10" value="0"
-           aria-describedby="hero-status">
-    <button type="button" id="hero-reset">Restart</button>
-  </div>
+  <!--
+    Transport controls for the animated version, kept here so it is easy to restore.
+    Put this back and follow the note at the bottom of assets/js/hero.js.
+
+    <div class="hero-controls">
+      <button type="button" id="hero-play" aria-pressed="true" aria-label="Pause the animation">Pause</button>
+      <label class="visually-hidden" for="hero-time">Time through the encounter</label>
+      <input type="range" id="hero-time" min="0" max="2000" step="10" value="0">
+      <button type="button" id="hero-reset">Restart</button>
+    </div>
+  -->
 </header>
 
-<p id="hero-status" role="status" class="visually-hidden">1780 million years before today</p>
+<p class="visually-hidden">
+  The image behind the header is a model of the Large and Small Magellanic Clouds
+  800 million years before the present day, falling in towards the Milky Way.
+</p>
 
 <main id="main">
 
@@ -318,15 +325,16 @@
         <article class="card">
           <h3><a href="https://github.com/saroonsasi19/saroonsasi19.github.io/blob/main/assets/js/magellanic.js">magellanic.js</a></h3>
           <p>
-            The restricted <em>N</em>-body engine behind the animation at the top of
-            this page: a static Milky Way, live LMC and SMC, a few thousand test
-            particles and a leapfrog integrator, in dependency-free JavaScript.
+            The restricted <em>N</em>-body engine behind the image at the top of this
+            page: a static Milky Way, live LMC and SMC, a few thousand test particles
+            and a leapfrog integrator, in dependency-free JavaScript.
           </p>
         </article>
       </div>
 
       <figcaption class="viz-caption" style="margin-top:2rem">
-        <strong>About the animation.</strong> The Magellanic Clouds fall into the Milky
+        <strong>About the image above.</strong> It is a single frame, 800 Myr before the
+        present day, from a model in which the Magellanic Clouds fall into the Milky
         Way on a first-infall orbit, in the spirit of the orbital histories of
         <a href="https://ui.adsabs.harvard.edu/abs/2020ApJ...893..121P/abstract">Patel et al. (2020)</a>
         and <a href="https://ui.adsabs.harvard.edu/abs/2012MNRAS.421.2109B/abstract">Besla et al. (2012)</a>.
@@ -337,9 +345,9 @@
         at 3 kpc for the SMC (6&times;10<sup>9</sup>&nbsp;M<sub>☉</sub>). The LMC starts
         225 kpc out and reaches a 50 kpc pericentre travelling at 270 km s<sup>−1</sup>;
         the SMC, bound to it, makes three passages, the last a direct 4.8 kpc collision
-        that happens as the pair arrives — which is the moment the clock calls “today”.
-        Everything else is a massless tracer advanced with a kick–drift–kick leapfrog
-        at 2 Myr steps.
+        that happens as the pair arrives. Everything else is a massless tracer advanced
+        with a kick–drift–kick leapfrog at 2 Myr steps. The frame shown is from partway
+        through the infall, before that final encounter.
         <br><br>
         <strong>It is an illustration, not a result.</strong> The tracers have no
         self-gravity, there is no gas and no dynamical friction, the Milky Way is held
