@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S. Saroon — Astronomy</title>
+<meta name="description" content="S. Saroon — postdoctoral researcher at the Instituto de Astrofísica, Pontificia Universidad Católica de Chile. Star clusters, stellar populations and the Magellanic Clouds.">
+<meta name="author" content="S. Saroon">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="S. Saroon — Astronomy">
+<meta property="og:description" content="Postdoctoral researcher, Pontificia Universidad Católica de Chile. Star clusters and the Magellanic Clouds.">
+<meta property="og:url" content="https://saroonsasi19.github.io/">
+
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='11' cy='16' r='7' fill='%23ffb054'/><circle cx='24' cy='11' r='3.5' fill='%2360d6ff'/></svg>">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Primary">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top">S.&nbsp;Saroon</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">Menu</button>
+    <ul id="nav-menu">
+      <li><a href="#about">About</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#publications">CV &amp; Publications</a></li>
+      <li><a href="#code">Code &amp; Outreach</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+  <div class="hero-hud" aria-hidden="true">
+    <span class="hud-clock" id="hero-clock">−1780 Myr</span>
+    <span class="hud-sub">from today</span>
+    <span class="hud-row">LMC → Milky Way <b id="hero-rmw">225 kpc</b></span>
+    <span class="hud-row">LMC → SMC <b id="hero-sep">26 kpc</b></span>
+  </div>
+
+  <div class="hero-key" aria-hidden="true">
+    <span><i class="key-mw"></i> Milky Way</span>
+    <span><i class="key-lmc"></i> LMC</span>
+    <span><i class="key-smc"></i> SMC</span>
+  </div>
+
+  <div class="wrap hero-content">
+    <p class="eyebrow">Instituto de Astrofísica · Pontificia Universidad Católica de Chile</p>
+    <h1>S. Saroon</h1>
+    <p class="hero-role">
+      Postdoctoral researcher in astronomy. I use the resolved stellar populations of
+      <strong>star clusters</strong> to reconstruct the chemical and dynamical history
+      of the <strong>Magellanic Clouds</strong> — the two galaxies falling into the
+      Milky Way behind this text.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#publications">CV &amp; publications</a>
+      <a class="btn" href="#research">Research</a>
+      <a class="btn" href="https://orcid.org/0000-0002-2789-0934">ORCID</a>
+    </div>
+  </div>
+
+  <div class="hero-controls">
+    <button type="button" id="hero-play" aria-pressed="true" aria-label="Pause the animation">Pause</button>
+    <label class="visually-hidden" for="hero-time">Time through the encounter</label>
+    <input type="range" id="hero-time" min="0" max="2000" step="10" value="0"
+           aria-describedby="hero-status">
+    <button type="button" id="hero-reset">Restart</button>
+  </div>
+</header>
+
+<p id="hero-status" role="status" class="visually-hidden">1780 million years before today</p>
+
+<main id="main">
+
+  <!-- ===================== About ======================================== -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">About</p>
+        <h2>Reading galaxy history in resolved stars</h2>
+      </div>
+
+      <div class="about-grid">
+        <!--
+          TODO: replace this block with your photo.
+          Put the file at assets/img/portrait.jpg and swap in:
+          <img class="portrait" src="assets/img/portrait.jpg" alt="S. Saroon">
+        -->
+        <div class="portrait portrait-fallback" role="img" aria-label="Portrait placeholder">SS</div>
+
+        <div>
+          <p class="lede">
+            I am an astrophysicist from Kerala, India, currently a postdoctoral
+            researcher at the Instituto de Astrofísica of the Pontificia Universidad
+            Católica de Chile. I completed my PhD at Universidad Andrés Bello in
+            Santiago in 2026.
+          </p>
+          <p>
+            My work is on stellar populations, star clusters, and the chemo-dynamical
+            evolution of the Magellanic Clouds. Star clusters are useful precisely
+            because they are simple: a cluster gives you an age and a metallicity from
+            the same colour–magnitude diagram, and a population of clusters spread
+            across a galaxy turns into a map of when and where that galaxy formed its
+            stars — and of what disturbed it along the way.
+          </p>
+          <p>
+            I work with ground-based imaging and spectroscopy from the
+            <span class="nowrap">Danish 1.54 m</span> and Magellan telescopes, and with
+            archival data from Gaia, HST and the VVVX survey. I am a member of the
+            <a href="https://viscacha.github.io/">VISCACHA</a> survey, which targets
+            the low-mass star clusters in the outskirts of the Magellanic system.
+          </p>
+
+          <ul class="facts">
+            <li><span class="k">Position</span><span>Postdoctoral researcher</span></li>
+            <li><span class="k">Institution</span><span>Instituto de Astrofísica, Pontificia Universidad Católica de Chile</span></li>
+            <li><span class="k">Interests</span><span>Star clusters · Stellar populations · Magellanic Clouds · Chemical evolution</span></li>
+            <li><span class="k">Survey</span><span>VISCACHA</span></li>
+            <li><span class="k">ORCID</span><span><a href="https://orcid.org/0000-0002-2789-0934">0000-0002-2789-0934</a></span></li>
+            <li><span class="k">Email</span><span><a href="mailto:saroonsasi19@gmail.com">saroonsasi19@gmail.com</a></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Research ==================================== -->
+  <section class="section section--soft" id="research">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Research</p>
+        <h2>What I work on</h2>
+        <p class="lede">
+          One question, approached from several directions: how do you turn images and
+          spectra of individual stars into a quantitative history of the galaxy they
+          live in?
+        </p>
+      </div>
+
+      <div class="cards">
+        <article class="card card-accent">
+          <h3>Chemical evolution of the Magellanic Clouds</h3>
+          <p>
+            Ages and metallicities for star clusters in the SMC's west halo and
+            Southern Bridge, and across the outskirts of the LMC, built into
+            age–metallicity relations that constrain when the Clouds began interacting.
+          </p>
+        </article>
+
+        <article class="card card-accent-2">
+          <h3>Structure of the Magellanic system</h3>
+          <p>
+            The outer stellar warp of the LMC disc, and the three-dimensional
+            distribution of clusters in the Bridge — the tidal debris that a close
+            LMC–SMC passage leaves behind, and the subject of the animation above.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>Galactic star clusters</h3>
+          <p>
+            Confirming and characterising new globular cluster candidates found in
+            VVVX, and the kinematics and dynamics of bulge and disc clusters observed
+            with WINERED.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CV & Publications ============================ -->
+  <section class="section" id="publications">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">CV &amp; Publications</p>
+        <h2>Curriculum vitae</h2>
+      </div>
+
+      <p>
+        <!-- TODO: drop your CV PDF at assets/cv/S_Saroon_CV.pdf and this link works. -->
+        <a class="btn btn-primary" href="assets/cv/S_Saroon_CV.pdf">Download CV (PDF)</a>
+      </p>
+
+      <h2 style="margin-top:3rem">Publications</h2>
+      <p class="lede">
+        The complete, current list is on
+        <a href="https://ui.adsabs.harvard.edu/search/q=%28%3Dauthor%3A%22Saroon%2C%20S.%22%20OR%20%3Dauthor%3A%22Saroon%2C%20Sasi%22%20OR%20%3Dauthor%3A%22Sasi%2C%20Saroon%22%20OR%20%3Dauthor%3A%22Sasi%2C%20S.%22%29%20database%3Aastronomy&amp;sort=date%20desc">ADS</a>.
+        Selected papers below.
+      </p>
+
+      <h3 style="margin-top:2rem">First author</h3>
+      <ul class="pub-list">
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.1051/0004-6361/202555432">The VISCACHA survey XIV. Chemical evolution history of the SMC: the Southern Bridge clusters</a>
+          </p>
+          <p class="pub-authors"><span class="me">Saroon, S.</span>, Dias, B., Tsujimoto, T., Maia, F., Ferreira, B., et&nbsp;al.</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 701, A222 · 2025</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.1051/0004-6361/202450019">Three new Galactic globular cluster candidates: FSR 1700, Teutsch 67 and CWNU 4193</a>
+          </p>
+          <p class="pub-authors"><span class="me">Saroon, S.</span>, Dias, B., Minniti, D., Parisi, M., Gómez, M., et&nbsp;al.</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 689, A115 · 2024</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.1051/0004-6361/202346648">The VISCACHA survey VIII. Chemical evolution history of the Small Magellanic Cloud west halo clusters</a>
+          </p>
+          <p class="pub-authors"><span class="me">Saroon, S.</span>, Dias, B., Tsujimoto, T., Parisi, M., Maia, F., et&nbsp;al.</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 677, A35 · 2023</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.1051/0004-6361/202141435">Shape of the outer stellar warp in the Large Magellanic Cloud disk</a>
+          </p>
+          <p class="pub-authors"><span class="me">Saroon, S.</span> &amp; Subramanian, S.</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 666, A103 · 2022</p>
+        </li>
+      </ul>
+
+      <h3 style="margin-top:2.5rem">Selected co-authored</h3>
+      <ul class="pub-list">
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.1051/0004-6361/202556123">Kinematical and dynamical properties of recently discovered bulge and disc star clusters with WINERED</a>
+          </p>
+          <p class="pub-authors">Petralia, I., Minniti, D., Fernández-Trincado, J.&nbsp;G., Matsunaga, N., …, <span class="me">Saroon, S.</span>, et&nbsp;al.</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 707, A83 · 2026</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.3847/1538-4357/ae1959">The VISCACHA survey XV. Tracing the 3D structure and chemical evolution of the outskirts of the Large Magellanic Cloud from star clusters</a>
+          </p>
+          <p class="pub-authors">Ferreira, B., Santos&nbsp;Jr., J.&nbsp;F.&nbsp;C., Dias, B., Maia, F., <span class="me">Saroon, S.</span>, et&nbsp;al.</p>
+          <p class="pub-meta">The Astrophysical Journal 995, 169 · 2025</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.1051/0004-6361/202555201">The VISCACHA survey XIII. The extended main-sequence turnoff in intermediate-age low-mass clusters</a>
+          </p>
+          <p class="pub-authors">Souza, S.&nbsp;O., Pérez-Villegas, A., Dias, B., Kerber, L., Barbuy, B., …, <span class="me">Saroon, S.</span>, et&nbsp;al.</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 701, A221 · 2025</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://arxiv.org/abs/2312.09756">The VISCACHA survey IX. The SMC Southern Bridge in 8D</a>
+          </p>
+          <p class="pub-authors">VISCACHA collaboration, including <span class="me">Saroon, S.</span></p>
+          <p class="pub-meta">arXiv:2312.09756 · 2023</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://doi.org/10.48550/ARXIV.2406.16646">The VISTA Variables in the Vía Láctea eXtended (VVVX) ESO public survey: completion of the observations and legacy</a>
+          </p>
+          <p class="pub-authors">VVVX collaboration, including <span class="me">Saroon, S.</span></p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics · 2024</p>
+        </li>
+
+        <li class="pub">
+          <p class="pub-title">
+            <a href="https://ui.adsabs.harvard.edu/search/q=SDSS-V%20Local%20Volume%20Mapper%20Omega%20Centauri">SDSS-V Local Volume Mapper: the integrated light and internal rotation of Omega Centauri</a>
+          </p>
+          <p class="pub-authors">SDSS-V collaboration, including <span class="me">Saroon, S.</span></p>
+          <p class="pub-meta">arXiv e-prints · 2026</p>
+        </li>
+      </ul>
+
+      <div class="placeholder" style="margin-top:1.5rem">
+        <strong>Check before publishing:</strong> author orders on the co-authored
+        papers are truncated with “…” where the list is long — confirm they read the
+        way you want, and add the SDSS DR20 paper and the VizieR catalogue if you want
+        them listed. Everything here was taken from your ORCID record.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Code & Outreach ============================== -->
+  <section class="section section--soft" id="code">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Code &amp; Outreach</p>
+        <h2>Other things</h2>
+      </div>
+
+      <div class="cards">
+        <article class="card card-accent">
+          <h3><a href="https://github.com/saroonsasi19/MASC">MASC</a></h3>
+          <p>
+            Multiband Analysis of Star Cluster CMDs — fitting star cluster
+            colour–magnitude diagrams across several photometric bands at once, to
+            break the age–metallicity–extinction degeneracy.
+          </p>
+        </article>
+
+        <article class="card card-accent-2">
+          <h3>KEMFY MAXIM</h3>
+          <p>
+            An online education platform I co-founded, aimed at making good teaching
+            affordable and available to students wherever they are.
+            <!-- TODO: add the link if you want it public. -->
+          </p>
+        </article>
+
+        <article class="card">
+          <h3><a href="https://github.com/saroonsasi19/saroonsasi19.github.io/blob/main/assets/js/magellanic.js">magellanic.js</a></h3>
+          <p>
+            The restricted <em>N</em>-body engine behind the animation at the top of
+            this page: a static Milky Way, live LMC and SMC, a few thousand test
+            particles and a leapfrog integrator, in dependency-free JavaScript.
+          </p>
+        </article>
+      </div>
+
+      <figcaption class="viz-caption" style="margin-top:2rem">
+        <strong>About the animation.</strong> The Magellanic Clouds fall into the Milky
+        Way on a first-infall orbit, in the spirit of the orbital histories of
+        <a href="https://ui.adsabs.harvard.edu/abs/2020ApJ...893..121P/abstract">Patel et al. (2020)</a>
+        and <a href="https://ui.adsabs.harvard.edu/abs/2012MNRAS.421.2109B/abstract">Besla et al. (2012)</a>.
+        All three galaxies are Hernquist spheres whose circular-speed curves match the
+        observed ones — 209 km s<sup>−1</sup> at 50 kpc for the Milky Way
+        (1.3&times;10<sup>12</sup>&nbsp;M<sub>☉</sub>), 97 km s<sup>−1</sup> at 8.7 kpc
+        for the LMC (1.8&times;10<sup>11</sup>&nbsp;M<sub>☉</sub>) and 55 km s<sup>−1</sup>
+        at 3 kpc for the SMC (6&times;10<sup>9</sup>&nbsp;M<sub>☉</sub>). The LMC starts
+        225 kpc out and reaches a 50 kpc pericentre travelling at 270 km s<sup>−1</sup>;
+        the SMC, bound to it, makes three passages, the last a direct 4.8 kpc collision
+        that happens as the pair arrives — which is the moment the clock calls “today”.
+        Everything else is a massless tracer advanced with a kick–drift–kick leapfrog
+        at 2 Myr steps.
+        <br><br>
+        <strong>It is an illustration, not a result.</strong> The tracers have no
+        self-gravity, there is no gas and no dynamical friction, the Milky Way is held
+        fixed, and the parameters were chosen to be plausible and legible rather than
+        fitted to data. Real orbital histories come from the papers linked above.
+      </figcaption>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-links">
+      <a href="mailto:saroonsasi19@gmail.com">Email</a>
+      <a href="https://orcid.org/0000-0002-2789-0934">ORCID</a>
+      <a href="https://ui.adsabs.harvard.edu/search/q=%28%3Dauthor%3A%22Saroon%2C%20S.%22%20OR%20%3Dauthor%3A%22Saroon%2C%20Sasi%22%20OR%20%3Dauthor%3A%22Sasi%2C%20Saroon%22%20OR%20%3Dauthor%3A%22Sasi%2C%20S.%22%29%20database%3Aastronomy&amp;sort=date%20desc">ADS</a>
+      <a href="https://github.com/saroonsasi19">GitHub</a>
+    </div>
+    <p>
+      S. Saroon · Instituto de Astrofísica, Pontificia Universidad Católica de Chile ·
+      &copy; <span id="year">2026</span>
+    </p>
+    <p style="font-size:0.82rem">
+      Built as static HTML, CSS and JavaScript with no dependencies and no tracking.
+      <a href="https://github.com/saroonsasi19/saroonsasi19.github.io">Source</a>.
+    </p>
+  </div>
+</footer>
+
+<script src="assets/js/magellanic.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/hero.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
