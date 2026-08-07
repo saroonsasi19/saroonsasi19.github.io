@@ -1,12 +1,18 @@
 /*
  * magellanic.js — a restricted (test-particle) model of the Magellanic Clouds
  * falling into the Milky Way, in the spirit of the first-infall orbital histories
- * of Patel et al. (2020) and Besla et al. (2012).
+ * of Patel et al. (2020) and Besla et al. (2012), including the halo wake raised by
+ * the LMC as described by Garavito-Camargo et al. (2019, 2021).
  *
- * Three hosts: a static Milky Way at the origin, and a live LMC and SMC that orbit
- * each other while the pair falls in. Everything else is a massless tracer, so the
- * cost is O(N) per step rather than O(N^2) and several thousand particles run
- * comfortably at 60 fps in plain JavaScript with no dependencies.
+ * Three live hosts — Milky Way, LMC, SMC — plus four massless tracer populations:
+ * the Milky Way disc, the Milky Way stellar halo, the LMC disc and the SMC. Tracers
+ * cost O(N) per step rather than O(N^2), so ~10,000 of them run at 60 fps in plain
+ * JavaScript with no dependencies.
+ *
+ * The Milky Way is live rather than pinned at the origin, which matters: the wake has
+ * two parts, and one of them is the reflex motion of the inner Galaxy as the LMC pulls
+ * it off-centre from the outer halo. Nail the Milky Way to the origin and that half of
+ * the signal disappears.
  *
  * Units are kpc, Myr and solar masses throughout.
  *
@@ -23,37 +29,36 @@
   // Softening on the Hernquist cusp, so a tracer that lands on a centre stays finite.
   var EPS = 0.25; // kpc
 
+  // tracer populations
+  var MW_DISC = 0, LMC_T = 1, SMC_T = 2, MW_HALO = 3;
+
   var DEFAULTS = {
     // Hernquist spheres throughout. Scale radii are set so the circular-speed curves
     // match the observed ones: ~210 km/s at 50 kpc for the Milky Way, 97 km/s at
-    // 8.7 kpc for the LMC, 55 km/s at 3 kpc for the SMC. A Hernquist profile (rather
-    // than a Plummer) matters here — its mass is far more centrally concentrated,
-    // which is what makes the tidal field at pericentre strong enough to strip the SMC.
+    // 8.7 kpc for the LMC, 55 km/s at 3 kpc for the SMC.
     mwMass:  1.3e12, mwScale: 30.0,
     lmcMass: 1.8e11, lmcScale: 18.0,
     smcMass: 6.0e9,  smcScale: 2.06,
 
     // LMC initial state relative to the Milky Way: near apocentre of a first-infall
     // orbit, falling in to a ~50 kpc pericentre.
-    lmcR0: 225.0, lmcVr0: -37.8, lmcVt0: 71.1,
+    lmcR0: 225.0, lmcVr0: -37.8, lmcVt0: 58.0,
 
     // SMC initial state relative to the LMC: near apocentre of a bound, eccentric
-    // orbit. Chosen so its third and closest pericentre — 4.8 kpc, a direct
-    // collision — falls at t = 1780 Myr, the same moment the LMC reaches its Milky
-    // Way pericentre. That is "today": the Bridge on screen is freshly made.
-    smcR0: 26.0, smcVt0: 36.0, smcIncl: 52.0,
+    // orbit. Chosen so its last and closest pericentre — 6.0 kpc, a direct collision —
+    // falls at t = 1670 Myr, thirty million years before the LMC reaches its own
+    // pericentre about the Milky Way. That pair of events is "today".
+    smcR0: 26.0, smcVt0: 24.0, smcIncl: 52.0,
 
-    nMW: 2200, nLMC: 2200, nSMC: 1400,
+    // Stellar halo tracers: spheroidal, spanning the region the LMC ploughs through.
+    haloRmin: 18.0, haloRmax: 240.0,
+
+    nMWdisc: 1500, nHalo: 5200, nLMC: 1900, nSMC: 1200,
     dt: 2.0,          // Myr
     tEnd: 2000.0,     // Myr
-    tToday: 1780.0,   // Myr — where the clock reads zero
+    tToday: 1700.0,   // Myr — where the clock reads zero (the Milky Way pericentre)
     seed: 20260806
   };
-
-  // Filled in by calibrate() on first use: when the LMC reaches its Milky Way
-  // pericentre, and when the SMC last passes close to the LMC. Used to label the
-  // clock so that t = 0 on screen means "today".
-  var TIMING = null;
 
   function mulberry32(a) {
     return function () {
@@ -87,15 +92,21 @@
     for (var k in DEFAULTS) this.o[k] = DEFAULTS[k];
     if (opts) for (var j in opts) if (opts[j] !== undefined) this.o[j] = opts[j];
 
-    var n = this.o.nMW + this.o.nLMC + this.o.nSMC;
+    var o = this.o;
+    var n = o.nMWdisc + o.nHalo + o.nLMC + o.nSMC;
     this.n = n;
     this.pos = new Float64Array(3 * n);
     this.vel = new Float64Array(3 * n);
     this.acc = new Float64Array(3 * n);
-    this.tag = new Uint8Array(n);      // 0 = Milky Way, 1 = LMC, 2 = SMC
-    this.body = new Float64Array(6);   // LMC x,y,z,vx,vy,vz
+    this.tag = new Uint8Array(n);
+    this.r0 = new Float64Array(n);      // initial galactocentric radius, for the wake map
+
+    this.mw = new Float64Array(6);      // x,y,z,vx,vy,vz for each live host
+    this.body = new Float64Array(6);    // LMC
     this.smc = new Float64Array(6);
-    this.bodyA = new Float64Array(6);  // LMC then SMC accelerations
+    this.mwA = new Float64Array(3);
+    this.bodyA = new Float64Array(3);
+    this.smcA = new Float64Array(3);
 
     this.reset();
   }
@@ -106,36 +117,40 @@
     this.minMW = Infinity;
     this.minPair = Infinity;
 
-    // --- the Magellanic pair -------------------------------------------------
-    var b = this.body, s = this.smc;
+    var mw = this.mw, b = this.body, s = this.smc;
+
+    // --- the Magellanic pair, positioned relative to the Milky Way -------------
     b[0] = o.lmcR0; b[1] = 0; b[2] = 0;
     b[3] = o.lmcVr0 * KMS; b[4] = o.lmcVt0 * KMS; b[5] = 0;
 
-    // SMC offset from the LMC, in a plane inclined to the infall orbit so the
-    // encounter is not coplanar with the fall into the Milky Way.
     var ci = Math.cos(o.smcIncl * Math.PI / 180), si = Math.sin(o.smcIncl * Math.PI / 180);
-    var dx = 0, dy = o.smcR0 * ci, dz = o.smcR0 * si;
-    var vt = o.smcVt0 * KMS;
-    s[0] = b[0] + dx; s[1] = b[1] + dy; s[2] = b[2] + dz;
-    s[3] = b[3] + vt; s[4] = b[4]; s[5] = b[5];
+    s[0] = b[0]; s[1] = b[1] + o.smcR0 * ci; s[2] = b[2] + o.smcR0 * si;
+    s[3] = b[3] + o.smcVt0 * KMS; s[4] = b[4]; s[5] = b[5];
 
-    // --- tracers -------------------------------------------------------------
-    var i = 0;
-    // The Milky Way disc: a big, thin, face-on-ish spiral for scale and context.
-    i = this._seedDisc(rng, i, o.nMW, 0, o.mwMass, o.mwScale, [0, 0, 0, 0, 0, 0], {
+    // Milky Way starts at the origin, with whatever velocity puts the whole system's
+    // centre of mass at rest — otherwise the frame drifts across the screen.
+    mw[0] = mw[1] = mw[2] = 0;
+    for (var i = 0; i < 3; i++) {
+      mw[3 + i] = -(o.lmcMass * b[3 + i] + o.smcMass * s[3 + i]) / o.mwMass;
+    }
+
+    // --- tracers --------------------------------------------------------------
+    var k = 0;
+    // Milky Way disc: thin, rotating, for scale and context.
+    k = this._seedDisc(rng, k, o.nMWdisc, MW_DISC, o.mwMass, o.mwScale, mw, {
       rScale: 5.5, rMax: 24.0, thick: 0.05, rotFrac: 1.0, disp: 12.0,
       incl: 10 * Math.PI / 180, inclY: 34 * Math.PI / 180
     });
-    // The LMC disc: only 18 degrees out of its orbital plane about the Milky Way, so
-    // the encounter with the SMC stays close to prograde and raises strong tails.
-    i = this._seedDisc(rng, i, o.nLMC, 1, o.lmcMass, o.lmcScale, b, {
+    // Milky Way stellar halo: the population that carries the wake.
+    k = this._seedHalo(rng, k, o.nHalo, mw);
+    // LMC disc: only 18 degrees out of its orbital plane, so the SMC encounter stays
+    // close to prograde and raises strong tails.
+    k = this._seedDisc(rng, k, o.nLMC, LMC_T, o.lmcMass, o.lmcScale, b, {
       rScale: 3.0, rMax: 13.0, thick: 0.09, rotFrac: 1.0, disp: 8.0,
       incl: 18 * Math.PI / 180, inclY: 30 * Math.PI / 180
     });
-    // The SMC is deliberately extended and only weakly rotation-supported, like the
-    // real thing: at a few-kpc pericentre its tidal radius shrinks to ~2 kpc, so
-    // everything outside that is stripped into the Bridge.
-    this._seedDisc(rng, i, o.nSMC, 2, o.smcMass, o.smcScale, s, {
+    // SMC: extended and only weakly rotation-supported, like the real thing.
+    this._seedDisc(rng, k, o.nSMC, SMC_T, o.smcMass, o.smcScale, s, {
       rScale: 2.2, rMax: 8.0, thick: 0.70, rotFrac: 0.5, disp: 20.0,
       incl: -40 * Math.PI / 180, inclY: 20 * Math.PI / 180
     });
@@ -143,19 +158,55 @@
     this._accel();
   };
 
-  // Lay down `count` tracers around a host, then tilt the configuration — about the
-  // y axis by `inclY`, then about x by `incl` — and add the host's bulk motion.
+  // A spheroidal, isotropic stellar halo following the host's own Hernquist density.
   //
-  // The two axes do different jobs. `incl` tilts the disc out of the orbital plane,
-  // which weakens the tidal response, so it is kept small. `inclY` tilts the disc
-  // about an axis the camera does not share, so the disc reads as an inclined
-  // ellipse on screen without being taken out of the plane of the encounter.
+  // Radii are drawn by inverting M(<r) = M r^2/(r+a)^2, so the tracer density follows
+  // the mass density and the inner halo — where the LMC actually passes — is properly
+  // populated. Speeds are a fixed fraction of the local circular speed in a random
+  // direction: not a self-consistent distribution function, but near enough to
+  // equilibrium that the halo neither collapses nor puffs up over 2 Gyr (checked).
+  MagellanicSim.prototype._seedHalo = function (rng, start, count, host) {
+    var o = this.o, a = o.mwScale, m = o.mwMass;
+    var f = function (r) { return (r / (r + a)) * (r / (r + a)); };
+    var uMin = f(o.haloRmin), uMax = f(o.haloRmax);
+    var end = start + count;
+    for (var i = start; i < end; i++) {
+      var u = uMin + (uMax - uMin) * rng();
+      var sq = Math.sqrt(u);
+      var r = a * sq / (1 - sq);
+
+      // isotropic direction
+      var cth = 2 * rng() - 1, sth = Math.sqrt(1 - cth * cth), ph = 2 * Math.PI * rng();
+      var x = r * sth * Math.cos(ph), y = r * sth * Math.sin(ph), z = r * cth;
+
+      // Speed: a spread about ~0.95 v_c in a random direction. Because the directions
+      // are isotropic, only two thirds of the kinetic energy goes into tangential
+      // support, so the factor has to sit near unity — at 0.83 the halo contracts by
+      // 13% over 2 Gyr, which would masquerade as a physical response to the LMC.
+      var speed = vCirc(m, a, r) * (0.73 + 0.45 * rng());
+      var c2 = 2 * rng() - 1, s2 = Math.sqrt(1 - c2 * c2), p2 = 2 * Math.PI * rng();
+      var vx = speed * s2 * Math.cos(p2), vy = speed * s2 * Math.sin(p2), vz = speed * c2;
+
+      var k = 3 * i;
+      this.pos[k] = x + host[0]; this.pos[k + 1] = y + host[1]; this.pos[k + 2] = z + host[2];
+      this.vel[k] = vx + host[3]; this.vel[k + 1] = vy + host[4]; this.vel[k + 2] = vz + host[5];
+      this.tag[i] = MW_HALO;
+      this.r0[i] = r;
+    }
+    return end;
+  };
+
+  // Lay down `count` disc tracers around a host, then tilt the configuration — about
+  // the y axis by `inclY`, then about x by `incl` — and add the host's bulk motion.
+  //
+  // `incl` tilts the disc out of the orbital plane, which weakens the tidal response,
+  // so it is kept small. `inclY` tilts it about an axis the camera does not share, so
+  // the disc reads as an inclined ellipse without leaving the plane of the encounter.
   MagellanicSim.prototype._seedDisc = function (rng, start, count, tag, mass, scale, host, d) {
     var ci = Math.cos(d.incl), si = Math.sin(d.incl);
     var iy = d.inclY || 0, cj = Math.cos(iy), sj = Math.sin(iy);
     var end = start + count;
     for (var i = start; i < end; i++) {
-      // exponential radii, truncated
       var r;
       do { r = -d.rScale * Math.log(1 - rng()); } while (r > d.rMax);
       r += 0.25;
@@ -170,10 +221,8 @@
       var sg = d.disp * KMS;
       vx += sg * g1[0]; vy += sg * g1[1]; vz += sg * g2[0];
 
-      // rotate about y, then about x, then offset into the host frame
       var xj = x * cj + z * sj, zj = -x * sj + z * cj;
       var vxj = vx * cj + vz * sj, vzj = -vx * sj + vz * cj;
-
       var yr = y * ci - zj * si, zr = y * si + zj * ci;
       var vyr = vy * ci - vzj * si, vzr = vy * si + vzj * ci;
 
@@ -181,85 +230,97 @@
       this.pos[k] = xj + host[0]; this.pos[k + 1] = yr + host[1]; this.pos[k + 2] = zr + host[2];
       this.vel[k] = vxj + host[3]; this.vel[k + 1] = vyr + host[4]; this.vel[k + 2] = vzr + host[5];
       this.tag[i] = tag;
+      this.r0[i] = r;
     }
     return end;
   };
 
-  // Accelerations for the two live bodies and every tracer.
-  //
-  // For a Hernquist sphere the inward acceleration is GM/(r+a)^2, so as a vector
-  // pointing from the particle to the centre it is  GM * d / (r (r + a)^2).
+  // Hernquist acceleration on a point at offset (dx,dy,dz) from a centre of mass m,
+  // scale a: magnitude GM/(r+a)^2 directed at the centre, i.e. GM*d/(r (r+a)^2).
+  function pull(out, dx, dy, dz, gm, a) {
+    var r = Math.sqrt(dx * dx + dy * dy + dz * dz + EPS * EPS);
+    var d = r + a;
+    var w = gm / (r * d * d);
+    out[0] += w * dx; out[1] += w * dy; out[2] += w * dz;
+    return r;
+  }
+
   MagellanicSim.prototype._accel = function () {
-    var o = this.o, b = this.body, s = this.smc, ba = this.bodyA;
+    var o = this.o;
+    var mw = this.mw, b = this.body, s = this.smc;
+    var mwA = this.mwA, bA = this.bodyA, sA = this.smcA;
     var gM = G * o.mwMass, gL = G * o.lmcMass, gS = G * o.smcMass;
     var aM = o.mwScale, aL = o.lmcScale, aS = o.smcScale;
-    var eps2 = EPS * EPS;
-    var d, rr, w;
 
-    // --- LMC and SMC: the static Milky Way, then each other -------------------
-    rr = Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2] + eps2); d = rr + aM;
-    w = gM / (rr * d * d);
-    ba[0] = -w * b[0]; ba[1] = -w * b[1]; ba[2] = -w * b[2];
-    if (rr < this.minMW) { this.minMW = rr; this.tPeriMW = this.t; }
+    mwA[0] = mwA[1] = mwA[2] = 0;
+    bA[0] = bA[1] = bA[2] = 0;
+    sA[0] = sA[1] = sA[2] = 0;
 
-    rr = Math.sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2] + eps2); d = rr + aM;
-    w = gM / (rr * d * d);
-    ba[3] = -w * s[0]; ba[4] = -w * s[1]; ba[5] = -w * s[2];
+    // --- the three live hosts on each other ----------------------------------
+    // Each pair shares one combined scale radius so the forces stay equal and
+    // opposite and momentum is conserved.
+    var rML = pull(mwA, b[0] - mw[0], b[1] - mw[1], b[2] - mw[2], gL, aM + aL);
+    pull(bA, mw[0] - b[0], mw[1] - b[1], mw[2] - b[2], gM, aM + aL);
 
-    // Both directions of the mutual pull use the same combined scale radius,
-    // a_pair = a_LMC + a_SMC, so the forces stay equal and opposite. (Giving each
-    // direction its own scale, as if each centre were a point mass inside the
-    // other's sphere, breaks Newton's third law.)
-    var aPair = aL + aS;
-    var dx = s[0] - b[0], dy = s[1] - b[1], dz = s[2] - b[2];
-    var sep = Math.sqrt(dx * dx + dy * dy + dz * dz + eps2);
-    d = sep + aPair;
-    var wP = 1 / (sep * d * d);
-    ba[0] += gS * dx * wP; ba[1] += gS * dy * wP; ba[2] += gS * dz * wP;
-    ba[3] -= gL * dx * wP; ba[4] -= gL * dy * wP; ba[5] -= gL * dz * wP;
+    pull(mwA, s[0] - mw[0], s[1] - mw[1], s[2] - mw[2], gS, aM + aS);
+    pull(sA, mw[0] - s[0], mw[1] - s[1], mw[2] - s[2], gM, aM + aS);
 
-    if (sep < this.minPair) { this.minPair = sep; this.tPeriPair = this.t; }
+    var rLS = pull(bA, s[0] - b[0], s[1] - b[1], s[2] - b[2], gS, aL + aS);
+    pull(sA, b[0] - s[0], b[1] - s[1], b[2] - s[2], gL, aL + aS);
+
+    if (rML < this.minMW) { this.minMW = rML; this.tPeriMW = this.t; }
+    if (rLS < this.minPair) { this.minPair = rLS; this.tPeriPair = this.t; }
 
     // --- tracers -------------------------------------------------------------
     var p = this.pos, acc = this.acc, n = this.n;
-    var bx = b[0], by = b[1], bz = b[2], sx = s[0], sy = s[1], sz = s[2];
+    var mx = mw[0], my = mw[1], mz = mw[2];
+    var bx = b[0], by = b[1], bz = b[2];
+    var sx = s[0], sy = s[1], sz = s[2];
+    var eps2 = EPS * EPS;
+
     for (var i = 0; i < n; i++) {
       var k = 3 * i, px = p[k], py = p[k + 1], pz = p[k + 2];
+      var qx, qy, qz, r, d, w;
 
-      rr = Math.sqrt(px * px + py * py + pz * pz + eps2); d = rr + aM;
-      var ww = gM / (rr * d * d);
-      var axv = -ww * px, ayv = -ww * py, azv = -ww * pz;
+      qx = mx - px; qy = my - py; qz = mz - pz;
+      r = Math.sqrt(qx * qx + qy * qy + qz * qz + eps2); d = r + aM;
+      w = gM / (r * d * d);
+      var ax = w * qx, ay = w * qy, az = w * qz;
 
-      var qx = bx - px, qy = by - py, qz = bz - pz;
-      rr = Math.sqrt(qx * qx + qy * qy + qz * qz + eps2); d = rr + aL;
-      ww = gL / (rr * d * d);
-      axv += ww * qx; ayv += ww * qy; azv += ww * qz;
+      qx = bx - px; qy = by - py; qz = bz - pz;
+      r = Math.sqrt(qx * qx + qy * qy + qz * qz + eps2); d = r + aL;
+      w = gL / (r * d * d);
+      ax += w * qx; ay += w * qy; az += w * qz;
 
       qx = sx - px; qy = sy - py; qz = sz - pz;
-      rr = Math.sqrt(qx * qx + qy * qy + qz * qz + eps2); d = rr + aS;
-      ww = gS / (rr * d * d);
-      axv += ww * qx; ayv += ww * qy; azv += ww * qz;
+      r = Math.sqrt(qx * qx + qy * qy + qz * qz + eps2); d = r + aS;
+      w = gS / (r * d * d);
+      ax += w * qx; ay += w * qy; az += w * qz;
 
-      acc[k] = axv; acc[k + 1] = ayv; acc[k + 2] = azv;
+      acc[k] = ax; acc[k + 1] = ay; acc[k + 2] = az;
     }
   };
 
   // One kick–drift–kick leapfrog step.
   MagellanicSim.prototype.step = function () {
     var dt = this.o.dt, hd = 0.5 * dt;
-    var b = this.body, s = this.smc, ba = this.bodyA;
+    var mw = this.mw, b = this.body, s = this.smc;
+    var mwA = this.mwA, bA = this.bodyA, sA = this.smcA;
     var p = this.pos, v = this.vel, a = this.acc, n3 = 3 * this.n;
     var i;
 
     for (i = 0; i < 3; i++) {
-      b[3 + i] += hd * ba[i];     b[i] += dt * b[3 + i];
-      s[3 + i] += hd * ba[3 + i]; s[i] += dt * s[3 + i];
+      mw[3 + i] += hd * mwA[i]; mw[i] += dt * mw[3 + i];
+      b[3 + i] += hd * bA[i];   b[i] += dt * b[3 + i];
+      s[3 + i] += hd * sA[i];   s[i] += dt * s[3 + i];
     }
     for (i = 0; i < n3; i++) { v[i] += hd * a[i]; p[i] += dt * v[i]; }
 
     this._accel();
 
-    for (i = 0; i < 3; i++) { b[3 + i] += hd * ba[i]; s[3 + i] += hd * ba[3 + i]; }
+    for (i = 0; i < 3; i++) {
+      mw[3 + i] += hd * mwA[i]; b[3 + i] += hd * bA[i]; s[3 + i] += hd * sA[i];
+    }
     for (i = 0; i < n3; i++) v[i] += hd * a[i];
 
     this.t += dt;
@@ -278,8 +339,9 @@
   };
 
   MagellanicSim.prototype.mwDistance = function () {
-    var b = this.body;
-    return Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+    var b = this.body, m = this.mw;
+    var dx = b[0] - m[0], dy = b[1] - m[1], dz = b[2] - m[2];
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
   };
 
   MagellanicSim.prototype.separation = function () {
@@ -288,41 +350,18 @@
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
   };
 
-  // Run the two live bodies alone (cheap: no tracers) to find when the LMC reaches
-  // its Milky Way pericentre and when the SMC last passes closest to the LMC. The
-  // clock on screen is measured from the Milky Way pericentre, which stands in for
-  // "today" — the real LMC is near pericentre now.
-  function calibrate(opts) {
-    if (TIMING) return TIMING;
-    var s = new MagellanicSim(mergeCounts(opts, 0, 0, 0));
-    var pairPeris = [], last = s.separation(), prev = last;
-    var nsteps = Math.round(s.o.tEnd / s.o.dt);
-    for (var i = 0; i < nsteps; i++) {
-      s.step();
-      var d = s.separation();
-      if (prev < last && prev < d) pairPeris.push({ t: s.t - s.o.dt, r: prev });
-      last = prev; prev = d;
-    }
-    TIMING = {
-      tPeriMW: s.tPeriMW, rPeriMW: s.minMW,
-      pairPeris: pairPeris,
-      lastPair: pairPeris.length ? pairPeris[pairPeris.length - 1] : null,
-      minPair: s.minPair, tPeriPair: s.tPeriPair
-    };
-    return TIMING;
-  }
-
-  function mergeCounts(opts, nMW, nLMC, nSMC) {
-    var o = {};
-    if (opts) for (var k in opts) o[k] = opts[k];
-    o.nMW = nMW; o.nLMC = nLMC; o.nSMC = nSMC;
-    return o;
-  }
+  // How far the Milky Way centre has been pulled from where it started. This is the
+  // reflex motion that shows up observationally as the inner Galaxy moving relative
+  // to the outer stellar halo.
+  MagellanicSim.prototype.mwReflex = function () {
+    var m = this.mw;
+    return Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
+  };
 
   global.MagellanicSim = MagellanicSim;
   global.MagellanicSim.G = G;
   global.MagellanicSim.KMS = KMS;
   global.MagellanicSim.vCirc = vCirc;
   global.MagellanicSim.mEnclosed = mEnclosed;
-  global.MagellanicSim.calibrate = calibrate;
+  global.MagellanicSim.POP = { MW_DISC: MW_DISC, LMC: LMC_T, SMC: SMC_T, MW_HALO: MW_HALO };
 })(window);

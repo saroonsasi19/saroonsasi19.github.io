@@ -61,21 +61,40 @@ curves match the observed ones:
 | LMC | 1.8 × 10¹¹ | 18 kpc | 97 km/s at 8.7 kpc |
 | SMC | 6 × 10⁹ | 2.06 kpc | 55 km/s at 3 kpc |
 
-The Milky Way is held fixed at the origin; the LMC and SMC are live and feel it and
-each other. Everything else is a massless tracer, which makes the cost O(N) per step
-rather than O(N²). Integration is kick–drift–kick leapfrog at 2 Myr steps.
+All three hosts are live. Everything else is a massless tracer, which makes the cost
+O(N) per step rather than O(N²). Integration is kick–drift–kick leapfrog at 2 Myr steps.
 
-The LMC starts 225 kpc out and reaches a 50 kpc pericentre at 270 km/s after 1780 Myr.
-The SMC, bound to it, makes three passages; the last is a direct 4.8 kpc collision that
-lands at the same moment, which is what the clock calls "today". Roughly a third of the
-SMC's tracers end up outside it — the Magellanic Bridge.
+The LMC starts 225 kpc out and reaches a 49.5 kpc pericentre at ~240 km/s after
+1700 Myr. The SMC, bound to it, makes three passages; the last is a direct 6 kpc
+collision 30 Myr earlier. Those two events together are what the clock calls "today".
+Roughly a third of the SMC's tracers end up outside it — the Magellanic Bridge.
 
-Tracers are coloured by the galaxy they were born in, so stripped material stays
-identifiable as it moves.
+### The halo wake
 
-**It is an illustration, not a result.** No self-gravity in the tracers, no gas, no
-dynamical friction, a fixed Milky Way, and parameters chosen to be plausible and
-legible rather than fitted.
+There are four tracer populations: the Milky Way disc, the Milky Way **stellar halo**,
+the LMC disc and the SMC. The halo carries the wake of Garavito-Camargo et al. (2019):
+
+- a **transient wake** trailing the LMC's orbit, from gravitational focusing of halo
+  stars as it passes — measured at several times more halo tracers just behind the LMC
+  than just ahead by the end of the run;
+- a **collective response**, the Milky Way's centre being pulled off-centre relative to
+  the outer halo. This is why the Milky Way is live rather than pinned at the origin —
+  fix it in place and half the effect vanishes.
+
+Halo tracers are drawn with brightness rising as ~r², which flattens the halo's steep
+smooth profile so the wake reads as a density *contrast*. Without it a factor-of-a-few
+overdensity is invisible under a profile spanning orders of magnitude. That is a
+rendering choice and the page says so.
+
+Halo velocities are ~0.95 v_c in random directions. The factor matters: because the
+directions are isotropic only two thirds of the kinetic energy supports the halo
+tangentially, and at 0.83 v_c the halo contracts 13% over 2 Gyr — which would look
+exactly like a response to the LMC. At 0.95 it holds to ~4%.
+
+**It is an illustration, not a result.** No self-gravity in the tracers — so the wake is
+the response of test particles to a moving mass, not a self-consistent one — no gas, no
+dynamical friction, and parameters chosen to be plausible and legible rather than
+fitted.
 
 ### Self-checks
 
@@ -83,7 +102,7 @@ Open the console on the live page. `window.__sim` exposes `{sim, view}`.
 
 ```js
 // energy conservation and orbit geometry (two live bodies only, no tracers)
-const s = new MagellanicSim({nMW:0, nLMC:0, nSMC:0});
+const s = new MagellanicSim({nMWdisc:0, nHalo:0, nLMC:0, nSMC:0});
 let minMW = Infinity, minPair = Infinity;
 for (let i = 0; i < 1000; i++) {
   s.step();

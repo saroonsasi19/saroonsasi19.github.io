@@ -43,7 +43,8 @@
   </div>
 
   <div class="hero-key" aria-hidden="true">
-    <span><i class="key-mw"></i> Milky Way</span>
+    <span><i class="key-halo"></i> MW halo</span>
+    <span><i class="key-mw"></i> MW disc</span>
     <span><i class="key-lmc"></i> LMC</span>
     <span><i class="key-smc"></i> SMC</span>
   </div>
@@ -64,22 +65,17 @@
     </div>
   </div>
 
-  <!--
-    Transport controls for the animated version, kept here so it is easy to restore.
-    Put this back and follow the note at the bottom of assets/js/hero.js.
-
-    <div class="hero-controls">
-      <button type="button" id="hero-play" aria-pressed="true" aria-label="Pause the animation">Pause</button>
-      <label class="visually-hidden" for="hero-time">Time through the encounter</label>
-      <input type="range" id="hero-time" min="0" max="2000" step="10" value="0">
-      <button type="button" id="hero-reset">Restart</button>
-    </div>
-  -->
+  <div class="hero-controls">
+    <button type="button" id="hero-play" aria-pressed="true" aria-label="Pause the animation">Pause</button>
+    <label class="visually-hidden" for="hero-time">Time through the encounter</label>
+    <input type="range" id="hero-time" min="0" max="2000" step="10" value="700"
+           aria-describedby="hero-status">
+    <button type="button" id="hero-reset">Restart</button>
+  </div>
 </header>
 
-<p class="visually-hidden">
-  The image behind the header is a model of the Large and Small Magellanic Clouds
-  800 million years before the present day, falling in towards the Milky Way.
+<p id="hero-status" role="status" class="visually-hidden">
+  1080 million years before today
 </p>
 
 <main id="main">
@@ -333,9 +329,8 @@
       </div>
 
       <figcaption class="viz-caption" style="margin-top:2rem">
-        <strong>About the image above.</strong> It is a single frame, 800 Myr before the
-        present day, from a model in which the Magellanic Clouds fall into the Milky
-        Way on a first-infall orbit, in the spirit of the orbital histories of
+        <strong>About the animation above.</strong> The Magellanic Clouds fall into the
+        Milky Way on a first-infall orbit, in the spirit of the orbital histories of
         <a href="https://ui.adsabs.harvard.edu/abs/2020ApJ...893..121P/abstract">Patel et al. (2020)</a>
         and <a href="https://ui.adsabs.harvard.edu/abs/2012MNRAS.421.2109B/abstract">Besla et al. (2012)</a>.
         All three galaxies are Hernquist spheres whose circular-speed curves match the
@@ -343,16 +338,31 @@
         (1.3&times;10<sup>12</sup>&nbsp;M<sub>☉</sub>), 97 km s<sup>−1</sup> at 8.7 kpc
         for the LMC (1.8&times;10<sup>11</sup>&nbsp;M<sub>☉</sub>) and 55 km s<sup>−1</sup>
         at 3 kpc for the SMC (6&times;10<sup>9</sup>&nbsp;M<sub>☉</sub>). The LMC starts
-        225 kpc out and reaches a 50 kpc pericentre travelling at 270 km s<sup>−1</sup>;
-        the SMC, bound to it, makes three passages, the last a direct 4.8 kpc collision
-        that happens as the pair arrives. Everything else is a massless tracer advanced
-        with a kick–drift–kick leapfrog at 2 Myr steps. The frame shown is from partway
-        through the infall, before that final encounter.
+        225 kpc out and reaches a 49 kpc pericentre travelling at 240 km s<sup>−1</sup>;
+        the SMC, bound to it, makes three passages, the last a direct 6 kpc collision
+        thirty million years before that arrival. Those two events together are what the
+        clock calls “today”. Everything else is a massless tracer advanced with a
+        kick–drift–kick leapfrog at 2 Myr steps.
+        <br><br>
+        <strong>The halo wake.</strong> The faint blue points are Milky Way stellar-halo
+        tracers. As the LMC ploughs through them it leaves an overdensity trailing its
+        orbit — by the end of the run there are several times more halo tracers just
+        behind the LMC than just ahead of it — while the Milky Way's centre, live here
+        rather
+        than pinned in place, is pulled off-centre from the outer halo. Those are the two
+        components of the wake described by
+        <a href="https://ui.adsabs.harvard.edu/abs/2019ApJ...884...51G/abstract">Garavito-Camargo et al. (2019)</a>.
+        The halo points are drawn with a brightness that rises with galactocentric radius:
+        that flattens the halo's steep smooth profile so the wake is visible as a density
+        contrast, which is otherwise buried under a density gradient spanning orders of
+        magnitude. It is a rendering choice, not a physical one.
         <br><br>
         <strong>It is an illustration, not a result.</strong> The tracers have no
-        self-gravity, there is no gas and no dynamical friction, the Milky Way is held
-        fixed, and the parameters were chosen to be plausible and legible rather than
-        fitted to data. Real orbital histories come from the papers linked above.
+        self-gravity, so the wake here is the response of test particles to a moving
+        mass rather than a self-consistent one; there is no gas and no dynamical
+        friction; and the parameters were chosen to be plausible and legible rather than
+        fitted to data. Real orbital histories and wake predictions come from the papers
+        linked above.
       </figcaption>
     </div>
   </section>

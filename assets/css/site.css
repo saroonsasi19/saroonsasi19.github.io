@@ -220,7 +220,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
   }
 }
 
-.hero-content { position: relative; z-index: 2; padding-block: 5rem 4.5rem; }
+.hero-content { position: relative; z-index: 2; padding-block: 5rem 6rem; }
 
 /* readout in the top-right corner of the hero */
 .hero-hud {
@@ -253,7 +253,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .hero-key {
   position: absolute;
   left: 1.6rem;
-  bottom: 1.6rem;
+  bottom: 4.6rem;   /* clears the transport bar below it */
   z-index: 3;
   display: flex;
   gap: 1.1rem;
@@ -267,6 +267,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
   width: 0.5rem; height: 0.5rem; border-radius: 50%;
   display: inline-block; box-shadow: 0 0 8px currentColor;
 }
+.key-halo { color: #96aaeb; background: #96aaeb; }
 .key-mw  { color: #bcc8f0; background: #bcc8f0; }
 .key-lmc { color: var(--lmc); background: var(--lmc); }
 .key-smc { color: var(--smc); background: var(--smc); }
@@ -304,8 +305,8 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
   .hero-hud .hud-clock { font-size: 1.15rem; }
   .hero-hud .hud-row { display: none; }
   .hero-hud .hud-sub { margin-bottom: 0; }
-  .hero-content { padding-block: 8.5rem 5rem; }
-  .hero-key { left: 1.1rem; bottom: 1.2rem; gap: 0.75rem; font-size: 0.7rem; }
+  .hero-content { padding-block: 8.5rem 7rem; }
+  .hero-key { left: 1.1rem; bottom: 4.2rem; gap: 0.7rem; font-size: 0.68rem; }
   .hero-controls { padding-inline: 1.1rem; }
   .hero-controls button { min-width: 3.8rem; font-size: 0.76rem; }
 }
