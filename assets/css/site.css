@@ -209,8 +209,11 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Deep enough over the left half that the header copy keeps its contrast even when a
+     bright part of the Galaxy drifts behind it — at 0.72 the red highlight fell to
+     1.4:1 against the brightest pixels. */
   background:
-    linear-gradient(90deg, rgba(5,6,11,0.94) 0%, rgba(5,6,11,0.72) 42%, rgba(5,6,11,0.15) 78%),
+    linear-gradient(90deg, rgba(5,6,11,0.98) 0%, rgba(5,6,11,0.965) 46%, rgba(5,6,11,0.60) 68%, rgba(5,6,11,0.10) 86%),
     linear-gradient(0deg,  rgba(5,6,11,0.85) 0%, rgba(5,6,11,0) 45%);
 }
 
@@ -319,12 +322,23 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 }
 
 .hero-role {
-  font-size: 1.1rem;
-  color: var(--text-dim);
-  max-width: 34rem;
-  margin-bottom: 1.6rem;
+  font-size: 1.06rem;
+  /* near-full-strength text: this sits over the animation, so the dimmer body colour
+     was not holding up against the brighter parts of the Galaxy */
+  color: #e8ecf8;
+  max-width: 38rem;
+  margin-bottom: 1rem;
+  text-shadow: 0 1px 10px rgba(5, 6, 11, 0.95), 0 0 26px rgba(5, 6, 11, 0.8);
 }
-.hero-role strong { color: var(--text); font-weight: 600; }
+.hero-role:last-of-type { margin-bottom: 1.7rem; }
+.hero-role strong { color: #fff; font-weight: 600; }
+
+/* highlighted phrase — a warm red, lightened so it clears contrast on the near-black
+   background (pure red is far too dark against it) */
+.hl {
+  color: #ff8a7d;
+  font-weight: 600;
+}
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
@@ -384,6 +398,15 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
   border: 1px solid var(--line-strong);
   background: var(--surface-2);
 }
+
+/* Survey names in the About section. Scoped there so the accent colour does not leak
+   into the rest of the page; the unlinked ones carry the same emphasis as the links so
+   the list reads consistently. */
+#about .survey {
+  color: var(--accent);
+  font-weight: 600;
+}
+#about a.survey:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 
 .portrait-fallback {
   display: grid;
@@ -604,6 +627,28 @@ input[type="checkbox"] { accent-color: var(--accent); width: 0.95rem; height: 0.
 .footer-links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1rem; }
 .footer a { color: var(--text-dim); }
 .footer a:hover { color: var(--accent); }
+
+/* "under construction" note in the footer — a quiet pill rather than a banner, so it
+   reads as a status line and not as a warning about the content above it */
+.wip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+.wip::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px;
