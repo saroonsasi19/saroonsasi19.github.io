@@ -10,8 +10,6 @@
   'use strict';
 
   var DEPTH_LEVELS = 5;
-  var HALO_LEVELS = 7;
-  var MW_HALO = 3;
 
   function makeSprite(size, r, g, b, alpha) {
     var c = document.createElement('canvas');
@@ -67,26 +65,10 @@
     // additive blending, so the wake appears as a genuine overdensity rather than as
     // anything colour-coded in by hand.
     this.sprites = [
-      spriteSet(s, [188, 200, 240], al * 0.8),
+      spriteSet(s, [198, 210, 245], al * 0.85),
       spriteSet(s, [255, 176, 84], al),
-      spriteSet(s, [96, 214, 255], al),
-      spriteSet(Math.max(7, Math.round(s * 1.25)), [150, 170, 235], al * (opts.haloAlpha || 0.30))
+      spriteSet(s, [96, 214, 255], al)
     ];
-
-    // A dedicated brightness ramp for the halo. The halo's smooth density spans orders
-    // of magnitude with radius, so drawing it raw buries the wake — a factor-of-two
-    // overdensity — under the profile. Weighting each particle by radius flattens the
-    // smooth component, leaving departures from it visible. This is the same thing a
-    // density-contrast map does, and it is declared in the caption.
-    this.haloContrast = opts.haloContrast !== false;
-    this.haloRef = opts.haloRef || 60;
-    var hs = Math.max(7, Math.round(s * 1.25));
-    var hbase = al * (opts.haloAlpha || 0.30);
-    this.haloRamp = [];
-    for (var q = 0; q < HALO_LEVELS; q++) {
-      this.haloRamp.push(makeSprite(hs, 150, 170, 235,
-        hbase * (0.22 + 1.5 * (q / (HALO_LEVELS - 1)))));
-    }
     this.spritesMono = spriteSet(s, [206, 214, 240], al);
     this.coreMW = makeSprite(46, 220, 228, 255, 0.45);
     this.coreLMC = makeSprite(36, 255, 214, 150, 0.5);
@@ -161,8 +143,9 @@
   MagellanicRenderer.prototype._targetFrame = function () {
     var sim = this.sim, m = sim.mw;
     var r = sim.mwDistance();
-    var fov = Math.max(this.fovMin, Math.min(this.fovMax, 2.0 * r + 45));
-    // sit halfway between the Milky Way and the Clouds, so neither is stuck at an edge
+    var fov = Math.max(this.fovMin, Math.min(this.fovMax, 1.25 * r + 60));
+    // sit midway between the Galaxy and the Clouds, so both stay in shot through the
+    // whole orbit while the Milky Way still fills a good part of the frame
     var b = sim.body, f = 0.5;
     return {
       fov: fov,
@@ -185,6 +168,9 @@
   MagellanicRenderer.prototype.draw = function () {
     var sim = this.sim, x = this.ctx;
     var w = this.w, h = this.h;
+
+    // the Milky Way's stars are a rotating pattern, not integrated — refresh them here
+    if (sim.syncPattern) sim.syncPattern();
 
     if (this.autoFrame) {
       var tf = this._targetFrame();
@@ -228,7 +214,6 @@
 
     // depth normalisation: tracers span roughly the field of view in z as well
     var zHalf = this.fovKpc * 0.5;
-    var mwc = sim.mw, mwx = mwc[0], mwy = mwc[1], mwz = mwc[2];
 
     for (var i = 0; i < n; i++) {
       var k = 3 * i;
@@ -243,22 +228,10 @@
       var syp = oy - y1 * sc;
       if (sxp < -half || sxp > w + half || syp < -half || syp > h + half) continue;
 
-      var sprite;
-      if (byHost && tag[i] === MW_HALO && this.haloContrast) {
-        // brightness ~ radius, which flattens the smooth profile (see constructor)
-        var rx = p[k] - mwx, ry = p[k + 1] - mwy, rz = p[k + 2] - mwz;
-        var rr = Math.sqrt(rx * rx + ry * ry + rz * rz) / this.haloRef;
-        var q = rr * rr;                       // ~r^2 weighting
-        var lq = q <= 0.15 ? 0 : q >= 1.6 ? HALO_LEVELS - 1
-               : (((q - 0.15) / 1.45) * HALO_LEVELS) | 0;
-        sprite = this.haloRamp[lq];
-      } else {
-        var d = (z2 + zHalf) / (2 * zHalf);
-        var lvl = d <= 0 ? 0 : d >= 1 ? DEPTH_LEVELS - 1 : (d * DEPTH_LEVELS) | 0;
-        sprite = (byHost ? sets[tag[i]] : mono)[lvl];
-      }
-      var sh = sprite.width / 2;   // populations use different sprite sizes
-      x.drawImage(sprite, sxp - sh, syp - sh);
+      var d = (z2 + zHalf) / (2 * zHalf);
+      var lvl = d <= 0 ? 0 : d >= 1 ? DEPTH_LEVELS - 1 : (d * DEPTH_LEVELS) | 0;
+      var sprite = (byHost ? sets[tag[i]] : mono)[lvl];
+      x.drawImage(sprite, sxp - half, syp - half);
     }
 
     // galaxy centres

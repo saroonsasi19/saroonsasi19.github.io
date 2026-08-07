@@ -19,25 +19,23 @@
   var small = window.innerWidth < 720;
 
   var sim = new MagellanicSim({
-    nMWdisc: small ? 700  : 1200,
-    nHalo:   small ? 1900 : 3400,
-    nLMC:    small ? 900  : 1600,
-    nSMC:    small ? 600  : 1000
+    nMW:  small ? 1600 : 2600,
+    nLMC: small ? 1000 : 1700,
+    nSMC: small ? 700  : 1100
   });
 
   var view = new MagellanicRenderer(canvas, sim, {
     alpha: small ? 0.55 : 0.62,
-    haloAlpha: 0.55,
     pointSize: 11,
     trail: 0.28,
     starCount: small ? 110 : 200,
-    fovMin: small ? 105 : 90,
-    fovMax: small ? 520 : 600,
-    offsetX: small ? 0 : 0.21,   // clear the header copy on wide screens
+    fovMin: small ? 150 : 135,
+    fovMax: small ? 270 : 290,
+    offsetX: small ? 0 : 0.06,   // nudge clear of the header copy on wide screens
     rotX: -24, rotY: 16
   });
 
-  var MYR_PER_FRAME = 4.0;
+  var MYR_PER_FRAME = 8.0;
   var visible = true, playing = false, raf = 0;
 
   function readouts() {
@@ -78,9 +76,8 @@
     sync();
   }
 
-  // Open part-way through the infall: at t = 0 the pair is 225 kpc out, the view is at
-  // its widest and the Milky Way falls behind the header copy.
-  sim.seek(700);
+  // Open a little before the Stream-forming passage rather than at t = 0.
+  sim.seek(3000);
 
   // Paint on the next frame too, once layout has definitely settled — drawing before
   // that can land while the canvas still has its pre-layout size, which leaves a smear

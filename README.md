@@ -26,12 +26,9 @@ Everything below is marked with a `<!-- TODO -->` comment in `index.html`.
 1. **Portrait.** Save a square photo as `assets/img/portrait.jpg`, then replace the
    `<div class="portrait portrait-fallback">` block in the About section with
    `<img class="portrait" src="assets/img/portrait.jpg" alt="S. Saroon">`.
-2. **CV.** Drop the PDF at `assets/cv/S_Saroon_CV.pdf` and the download button works.
-3. **Publications.** Taken from your ORCID record. Author lists on the co-authored
-   papers are truncated with "…" — check they read the way you want, and add the
-   SDSS DR20 paper and the VizieR catalogue if you want them listed.
-4. **KEMFY MAXIM.** Add the link if you want it public.
-5. **Research section.** The three cards are written from your ORCID biography and
+2. **Publications.** Taken from ORCID, with author lists from Crossref and DataCite.
+   Add the SDSS DR20 paper and the VizieR catalogue if you want them listed.
+3. **Research section.** The three cards are written from your ORCID biography and
    publication list — worth rewording in your own voice.
 
 Add a publication by copying one `<li class="pub">` block. Keep
@@ -49,11 +46,11 @@ no modules or fetches.
 ## The header animation
 
 `assets/js/magellanic.js` is a restricted (test-particle) *N*-body model of the
-Magellanic Clouds falling into the Milky Way, in the spirit of the first-infall
-orbital histories of Patel et al. (2020) and Besla et al. (2012).
+Magellanic Clouds orbiting the Milky Way over 6 Gyr, in the spirit of Besla et al.
+(2012) and Patel et al. (2020).
 
-Three hosts, all Hernquist spheres, with scale radii set so their circular-speed
-curves match the observed ones:
+Three Hernquist spheres, with scale radii set so their circular-speed curves match the
+observed ones:
 
 | | Mass (M☉) | Scale radius | Circular speed |
 |---|---|---|---|
@@ -61,40 +58,40 @@ curves match the observed ones:
 | LMC | 1.8 × 10¹¹ | 18 kpc | 97 km/s at 8.7 kpc |
 | SMC | 6 × 10⁹ | 2.06 kpc | 55 km/s at 3 kpc |
 
-All three hosts are live. Everything else is a massless tracer, which makes the cost
-O(N) per step rather than O(N²). Integration is kick–drift–kick leapfrog at 2 Myr steps.
+The Milky Way potential is fixed at the origin. The LMC orbits it (110 kpc pericentre,
+137 kpc apocentre) with the SMC bound to the LMC. Cloud stars are massless tracers on a
+kick–drift–kick leapfrog at 2 Myr steps.
 
-The LMC starts 225 kpc out and reaches a 49.5 kpc pericentre at ~240 km/s after
-1700 Myr. The SMC, bound to it, makes three passages; the last is a direct 6 kpc
-collision 30 Myr earlier. Those two events together are what the clock calls "today".
-Roughly a third of the SMC's tracers end up outside it — the Magellanic Bridge.
+The SMC makes **four** close passages, at 4.9, 3.7, 2.2 and 0.4 Gyr before the present
+day. The third draws out the Magellanic Stream, the fourth forms the Bridge — which is
+what `tToday = 5494` is anchored to.
 
-### The halo wake
+### The Milky Way is drawn, not simulated
 
-There are four tracer populations: the Milky Way disc, the Milky Way **stellar halo**,
-the LMC disc and the SMC. The halo carries the wake of Garavito-Camargo et al. (2019):
+Its disc and bulge are a rigidly rotating pattern: an exponential disc whose azimuths
+are pulled onto a two-armed logarithmic spiral (13° pitch), plus a compact bulge. They
+are recomputed analytically each frame by `syncPattern()` and feel no forces.
 
-- a **transient wake** trailing the LMC's orbit, from gravitational focusing of halo
-  stars as it passes — measured at several times more halo tracers just behind the LMC
-  than just ahead by the end of the run;
-- a **collective response**, the Milky Way's centre being pulled off-centre relative to
-  the outer halo. This is why the Milky Way is live rather than pinned at the origin —
-  fix it in place and half the effect vanishes.
+This is deliberate. Integrating them would wind the arms away inside a Gyr — the
+winding problem — because the model has no density-wave physics to hold them open, and
+the run is 6 Gyr long. The cost is that the Milky Way does not respond to the Clouds.
+The page says so.
 
-Halo tracers are drawn with brightness rising as ~r², which flattens the halo's steep
-smooth profile so the wake reads as a density *contrast*. Without it a factor-of-a-few
-overdensity is invisible under a profile spanning orders of magnitude. That is a
-rendering choice and the page says so.
+### Why the orbits are what they are
 
-Halo velocities are ~0.95 v_c in random directions. The factor matters: because the
-directions are isotropic only two thirds of the kinetic energy supports the halo
-tangentially, and at 0.83 v_c the halo contracts 13% over 2 Gyr — which would look
-exactly like a response to the LMC. At 0.95 it holds to ~4%.
+The LMC's orbit is wide and near-circular on purpose. At a closer Milky Way pericentre
+the Galaxy's tide strips the SMC off the LMC outright — at a 50 kpc pericentre the LMC's
+tidal radius is only ~28 kpc, and a wide SMC orbit does not survive.
 
-**It is an illustration, not a result.** No self-gravity in the tracers — so the wake is
-the response of test particles to a moving mass, not a self-consistent one — no gas, no
-dynamical friction, and parameters chosen to be plausible and legible rather than
-fitted.
+That constraint fights the requirement of only a few passages. Without dynamical
+friction the SMC's orbit cannot decay, so "few passages" (a wide orbit) and "deep
+pericentres" pull against each other. The current parameters keep the passage count at
+four and the Stream/Bridge timings right, at the cost of pericentres near 14 kpc rather
+than a few kpc.
+
+**It is an illustration, not a result.** No self-gravity in the tracers, no gas, no
+dynamical friction, a fixed Milky Way potential and a decorative Milky Way disc, and
+parameters chosen to be plausible and legible rather than fitted.
 
 ### Self-checks
 
@@ -102,7 +99,7 @@ Open the console on the live page. `window.__sim` exposes `{sim, view}`.
 
 ```js
 // energy conservation and orbit geometry (two live bodies only, no tracers)
-const s = new MagellanicSim({nMWdisc:0, nHalo:0, nLMC:0, nSMC:0});
+const s = new MagellanicSim({nMW:0, nLMC:0, nSMC:0});
 let minMW = Infinity, minPair = Infinity;
 for (let i = 0; i < 1000; i++) {
   s.step();
