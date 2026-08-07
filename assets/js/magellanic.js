@@ -35,29 +35,33 @@
     lmcMass: 1.8e11, lmcScale: 18.0,
     smcMass: 6.0e9,  smcScale: 2.06,
 
-    // LMC on a wide, near-circular orbit about the Milky Way — ~110 kpc pericentre.
-    // Wide on purpose: the Galaxy's tide at a closer pericentre would strip the SMC off
-    // the LMC entirely, and the SMC needs a big enough orbit to make only a handful of
-    // passages rather than a dozen.
-    lmcR0: 110.0, lmcVr0: 0.0, lmcVt0: 190.0,
+    // LMC orbiting the Milky Way: 51 kpc pericentre, 92 kpc apocentre. Kept tight so
+    // the Galaxy can fill most of the frame behind it and still hold the Clouds in shot.
+    lmcR0: 90.0, lmcVr0: 0.0, lmcVt0: 145.0,
 
-    // SMC on a wide orbit about the LMC: four passages across the run, the third
-    // ~2.2 Gyr before the present day (the Stream) and the fourth 400 Myr before it
-    // (the Bridge). Without dynamical friction the orbit cannot decay, so a small
-    // number of passages and deep pericentres pull against each other; this is the
-    // compromise that keeps the timings right.
-    smcR0: 46.0, smcVt0: 18.0, smcIncl: 52.0,
+    // SMC on a tight orbit about the LMC — it has to be, to survive the Galaxy's tide
+    // at a 51 kpc pericentre. A 5.7 kpc passage lands 1.95 Gyr before the present day
+    // (the Stream) and a 1.7 kpc one 400 Myr before it (the Bridge).
+    smcR0: 18.0, smcVt0: 14.0, smcIncl: 52.0,
 
-    // Milky Way pattern: rigidly rotating disc + bulge.
-    mwDiscScale: 5.0, mwDiscMax: 28.0, mwBulgeFrac: 0.18, mwBulgeScale: 1.6,
+    // Milky Way pattern: a static disc + bulge, held fixed while the Clouds move.
+    // The disc is drawn far larger than the real one (~15-20 kpc) on purpose. The
+    // Clouds orbit at 110-137 kpc, so the frame has to be ~275 kpc wide to keep them
+    // in shot; at a true size the Galaxy would be a smudge in the middle of it. This
+    // is a scale exaggeration for legibility, not a physical claim.
+    mwBulgeFrac: 0.16, mwBulgeScale: 3.0,
+    mwDiscScale: 8.0, mwDiscMax: 45.0,
     mwArmFrac: 0.62, mwArmPitch: 13.0, mwArmSpread: 0.30,
-    mwPatternMyr: 320.0,           // one turn of the pattern
-    mwIncl: 10.0, mwInclY: 34.0,
+    mwPatternMyr: 0,               // one turn of the pattern; 0 means it does not turn
+    // The disc tilt cancels the camera's x-rotation (rotX = -72 in hero.js), so the
+    // Galaxy is seen near face-on while the Clouds' orbital plane is seen at high
+    // inclination — that is what squashes their 137 kpc orbit into the frame's height.
+    mwIncl: 72.0, mwInclY: 34.0,
 
     nMW: 2600, nLMC: 1700, nSMC: 1100,
     dt: 2.0,           // Myr
-    tEnd: 6000.0,      // Myr
-    tToday: 5494.0,    // Myr — where the clock reads zero
+    tEnd: 5400.0,      // Myr
+    tToday: 4408.0,    // Myr — where the clock reads zero
     seed: 20260806
   };
 
@@ -157,7 +161,7 @@
       if (i < nBulge) {
         // bulge: a slightly flattened spheroid
         R = -o.mwBulgeScale * Math.log(1 - rng());
-        if (R > 5) R = 5 * rng();
+        if (R > 8) R = 8 * rng();
         phi = 2 * Math.PI * rng();
         z = 0.7 * R * gaussPair(rng)[0];
       } else {
@@ -182,8 +186,7 @@
   // by the renderer before drawing, and by reset(); there are no forces to compute.
   MagellanicSim.prototype.syncPattern = function () {
     var o = this.o, n = this.nMW;
-    var om = 2 * Math.PI / o.mwPatternMyr;
-    var rot = om * this.t;
+    var rot = o.mwPatternMyr > 0 ? (2 * Math.PI / o.mwPatternMyr) * this.t : 0;
     var ci = this._ci, si = this._si, cj = this._cj, sj = this._sj;
     var R = this.mwR, PH = this.mwPhi, Z = this.mwZ, p = this.pos;
     for (var i = 0; i < n; i++) {

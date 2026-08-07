@@ -46,7 +46,7 @@ no modules or fetches.
 ## The header animation
 
 `assets/js/magellanic.js` is a restricted (test-particle) *N*-body model of the
-Magellanic Clouds orbiting the Milky Way over 6 Gyr, in the spirit of Besla et al.
+Magellanic Clouds orbiting the Milky Way over 5.4 Gyr, in the spirit of Besla et al.
 (2012) and Patel et al. (2020).
 
 Three Hernquist spheres, with scale radii set so their circular-speed curves match the
@@ -58,13 +58,22 @@ observed ones:
 | LMC | 1.8 × 10¹¹ | 18 kpc | 97 km/s at 8.7 kpc |
 | SMC | 6 × 10⁹ | 2.06 kpc | 55 km/s at 3 kpc |
 
-The Milky Way potential is fixed at the origin. The LMC orbits it (110 kpc pericentre,
-137 kpc apocentre) with the SMC bound to the LMC. Cloud stars are massless tracers on a
+The Milky Way potential is fixed at the origin. The LMC orbits it (51 kpc pericentre,
+92 kpc apocentre) with the SMC bound to the LMC. Cloud stars are massless tracers on a
 kick–drift–kick leapfrog at 2 Myr steps.
 
-The SMC makes **four** close passages, at 4.9, 3.7, 2.2 and 0.4 Gyr before the present
-day. The third draws out the Magellanic Stream, the fourth forms the Bridge — which is
-what `tToday = 5494` is anchored to.
+The SMC passes close to the LMC nine times before the present day. A 5.7 kpc passage
+1.95 Gyr ago draws out the Magellanic Stream and a 1.7 kpc one 400 Myr ago forms the
+Bridge; `tToday = 4408` is anchored to the latter.
+
+### Framing
+
+The camera is locked on the Milky Way at a fixed 200 kpc field of view, and the Galaxy's
+disc is drawn far larger than the real one so it fills ~88% of the frame height. The
+camera is tilted 72° and the disc tilted 72° the other way, so the two cancel and the
+Galaxy is seen face-on while the Clouds' orbital plane is seen nearly edge-on — which is
+what squashes their orbit into the frame. Checked over the full run: the LMC never
+leaves the frame.
 
 ### The Milky Way is drawn, not simulated
 
@@ -79,15 +88,12 @@ The page says so.
 
 ### Why the orbits are what they are
 
-The LMC's orbit is wide and near-circular on purpose. At a closer Milky Way pericentre
-the Galaxy's tide strips the SMC off the LMC outright — at a 50 kpc pericentre the LMC's
-tidal radius is only ~28 kpc, and a wide SMC orbit does not survive.
+At a 51 kpc Milky Way pericentre the LMC's tidal radius is only ~28 kpc, so the SMC has
+to be on a tight orbit or the Galaxy strips it off the LMC outright.
 
-That constraint fights the requirement of only a few passages. Without dynamical
-friction the SMC's orbit cannot decay, so "few passages" (a wide orbit) and "deep
-pericentres" pull against each other. The current parameters keep the passage count at
-four and the Stream/Bridge timings right, at the cost of pericentres near 14 kpc rather
-than a few kpc.
+That constraint fights a low passage count. Without dynamical friction the SMC's orbit
+cannot decay, so a tight orbit around the LMC — which is what survives the Galaxy's tide
+at a 51 kpc pericentre — necessarily means a short period and many passages.
 
 **It is an illustration, not a result.** No self-gravity in the tracers, no gas, no
 dynamical friction, a fixed Milky Way potential and a decorative Milky Way disc, and

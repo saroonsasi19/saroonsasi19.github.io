@@ -19,7 +19,7 @@
   var small = window.innerWidth < 720;
 
   var sim = new MagellanicSim({
-    nMW:  small ? 1600 : 2600,
+    nMW:  small ? 2000 : 3400,
     nLMC: small ? 1000 : 1700,
     nSMC: small ? 700  : 1100
   });
@@ -29,10 +29,11 @@
     pointSize: 11,
     trail: 0.28,
     starCount: small ? 110 : 200,
-    fovMin: small ? 150 : 135,
-    fovMax: small ? 270 : 290,
-    offsetX: small ? 0 : 0.06,   // nudge clear of the header copy on wide screens
-    rotX: -24, rotY: 16
+    // camera locked on the Milky Way at the origin, at a fixed scale
+    autoFrame: false,
+    fovKpc: small ? 215 : 200,
+    offsetX: 0,
+    rotX: -72, rotY: 0
   });
 
   var MYR_PER_FRAME = 8.0;
@@ -77,7 +78,7 @@
   }
 
   // Open a little before the Stream-forming passage rather than at t = 0.
-  sim.seek(3000);
+  sim.seek(2600);
 
   // Paint on the next frame too, once layout has definitely settled — drawing before
   // that can land while the canvas still has its pre-layout size, which leaves a smear

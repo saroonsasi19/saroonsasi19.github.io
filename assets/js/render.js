@@ -143,7 +143,7 @@
   MagellanicRenderer.prototype._targetFrame = function () {
     var sim = this.sim, m = sim.mw;
     var r = sim.mwDistance();
-    var fov = Math.max(this.fovMin, Math.min(this.fovMax, 1.25 * r + 60));
+    var fov = Math.max(this.fovMin, Math.min(this.fovMax, 1.0 * r + 80));
     // sit midway between the Galaxy and the Clouds, so both stay in shot through the
     // whole orbit while the Milky Way still fills a good part of the frame
     var b = sim.body, f = 0.5;
