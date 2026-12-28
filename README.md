@@ -1,13 +1,13 @@
 # saroonsasi19.github.io
 
-Personal academic site for S. Saroon — postdoctoral researcher at the Instituto de
+Personal academic site for Saroon Sasi — postdoctoral researcher at the Instituto de
 Astrofísica, Pontificia Universidad Católica de Chile.
 
 Plain static HTML, CSS and JavaScript. **No build step, no dependencies, no CDN, no
 tracking.** Edit a file, commit, push — that is the whole workflow.
 
 ```
-index.html              all four sections and the header animation
+index.html              all six sections and the header animation
 assets/css/site.css     theme tokens, layout, components, responsive rules
 assets/js/
   magellanic.js         the simulation engine
@@ -23,13 +23,14 @@ assets/cv/              CV PDF
 
 Everything below is marked with a `<!-- TODO -->` comment in `index.html`.
 
-1. **Portrait.** Save a square photo as `assets/img/portrait.jpg`, then replace the
-   `<div class="portrait portrait-fallback">` block in the About section with
-   `<img class="portrait" src="assets/img/portrait.jpg" alt="S. Saroon">`.
-2. **Publications.** Taken from ORCID, with author lists from Crossref and DataCite.
-   Add the SDSS DR20 paper and the VizieR catalogue if you want them listed.
-3. **Research section.** The three cards are written from your ORCID biography and
-   publication list — worth rewording in your own voice.
+1. **Publications.** Taken from ORCID, with author lists from Crossref and DataCite and
+   references from the CV. Add the SDSS DR20 paper and the VizieR catalogue if you want
+   them listed.
+2. **Research section.** The three cards are written from the ORCID biography and
+   publication list — worth rewording in Saroon's own voice.
+3. **Talks / Experience.** Transcribed from `assets/cv/SaroonSasi_CV_2026.pdf`. When the
+   CV is updated, these sections need updating by hand — nothing reads the PDF at build
+   time (there is no build).
 
 Add a publication by copying one `<li class="pub">` block. Keep
 `<span class="me">Saroon, S.</span>` around your own name — that is what makes it bold.
@@ -133,11 +134,32 @@ above — `tToday` needs to match the new pericentre time or the clock will lie.
 Appearance is in `hero.js` (particle counts, brightness, field of view, camera angles)
 and `render.js` (colours, sprites, framing).
 
+## Motion
+
+The header animation is paced in **simulated time per real second** (`MYR_PER_SECOND`
+in `hero.js`, currently 150), not per frame, and carries the leftover between frames.
+Pacing per frame made it run at double speed on a 120 Hz display and quantised the rate
+to whole `dt` steps. A full 5.4 Gyr loop takes ~36 s.
+
+Sections, cards, publications and list rows fade and rise as they scroll into view, with
+a short stagger within each group. The hidden state is applied by JavaScript (a
+`reveal-on` class on `<html>`), never by the stylesheet, so with JavaScript off nothing
+is ever stuck invisible.
+
+Three things back the reveal up, because relying on IntersectionObserver alone is not
+safe: a sweep on `load`, one on `visibilitychange`, and a throttled one on `scroll`. A
+document that is hidden reports no intersections *and* suspends `requestAnimationFrame`,
+so the scroll sweep is throttled on a timestamp rather than rAF — otherwise a page
+opened in a background tab can end up with every revealed element stuck at opacity 0.
+That failure was real and observed, not hypothetical.
+
 ## Accessibility and performance
 
 - The animation pauses when scrolled out of view or the tab is hidden.
-- `prefers-reduced-motion: reduce` renders one static frame instead of animating; the
-  controls still work for anyone who wants to step through deliberately.
+- `prefers-reduced-motion: reduce` disables the scroll reveals and the header parallax
+  entirely, and renders the simulation as a single static frame.
+- The simulation's controls still work under reduced motion for anyone who wants to
+  step through deliberately.
 - Particle counts drop on small screens.
 - Semantic landmarks, a skip link, keyboard-reachable controls, and a live region that
   announces the simulation clock.

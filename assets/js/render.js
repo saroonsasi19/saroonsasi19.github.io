@@ -65,7 +65,7 @@
     // additive blending, so the wake appears as a genuine overdensity rather than as
     // anything colour-coded in by hand.
     this.sprites = [
-      spriteSet(s, [198, 210, 245], al * 0.85),
+      spriteSet(s, [206, 216, 250], al * 1.15),   // MW: spread thin, so drawn brighter
       spriteSet(s, [255, 176, 84], al),
       spriteSet(s, [96, 214, 255], al)
     ];

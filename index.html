@@ -26,8 +26,10 @@
     <ul id="nav-menu">
       <li><a href="#about">About</a></li>
       <li><a href="#research">Research</a></li>
-      <li><a href="#publications">CV &amp; Publications</a></li>
-      <li><a href="#code">Code &amp; Outreach</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#talks">Talks</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#code">Code</a></li>
     </ul>
   </div>
 </nav>
@@ -58,7 +60,7 @@
       in 2026.
     </p>
     <p class="hero-role">
-      My research focuses on unraveling the <span class="hl">Chemo-Dynamical
+      My research focuses on unraveling the <span class="hl">Chemo-dynamical
       evolution</span> of galaxies through the lens of star clusters and resolved
       stellar populations.
     </p>
@@ -153,32 +155,45 @@
         </p>
       </div>
 
-      <div class="cards">
-        <article class="card card-accent">
-          <h3>Chemical evolution of the Magellanic Clouds</h3>
+      <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))">
+        <article style="grid-column:1/-1" class="card card-accent">
+          <h3>Impact of the Magellanic Clouds on the Milky Way halo</h3>
           <p>
-            Ages and metallicities for star clusters in the SMC's west halo and
-            Southern Bridge, and across the outskirts of the LMC, built into
-            age–metallicity relations that constrain when the Clouds began interacting.
-          </p>
-        </article>
-
-        <article class="card card-accent-2">
-          <h3>Structure of the Magellanic system</h3>
-          <p>
-            The outer stellar warp of the LMC disc, and the three-dimensional
-            distribution of clusters in the Bridge — the tidal debris that a close
-            LMC–SMC passage leaves behind, and the subject of the animation above.
+            As the LMC falls through the Milky Way's halo, its gravity should pull stars and dark matter into a trailing overdensity, or wake. In my postdoctoral work I search for this wake using deep DECam and VIRCAM imaging, tracing the outer halo at 60–100&nbsp;kpc with main-sequence turnoff and red giant stars. I am now extending this to fields across the Magellanic Stream, to look for its stars and separate them from the wake.
           </p>
         </article>
 
         <article class="card">
-          <h3>Galactic star clusters</h3>
+          <h3>Chemical evolution of the Small Magellanic Cloud</h3>
           <p>
-            Confirming and characterising new globular cluster candidates found in
-            VVVX, and the kinematics and dynamics of bulge and disc clusters observed
-            with WINERED.
+            The age–metallicity relation of star clusters in the West Halo and Southern Bridge constrains the chemo-dynamical evolution of the SMC. Both regions show a drop of about 0.5&nbsp;dex in metallicity, best explained by a major merger that brought in metal-poor gas (~10<sup>8</sup>&nbsp;M<sub>☉</sub>) around 6&nbsp;Gyr ago and was followed by enhanced star formation.
           </p>
+          <figure class="card-fig">
+            <div class="card-fig-row"><a href="assets/img/research/smc-amr.png" target="_blank" rel="noopener"><img src="assets/img/research/smc-amr.png" width="1121" height="707" loading="lazy" alt="Metallicity against age for SMC West Halo and Southern Bridge clusters, with chemical evolution models showing a sharp metallicity dip about 6 Gyr ago"></a></div>
+            <figcaption>Age–metallicity relation of West Halo (red) and Southern Bridge (blue) clusters. The curves are major-merger models: the earlier West Halo model (blue) and the unified model for both regions (green). <a href="https://doi.org/10.1051/0004-6361/202555432">Saroon et&nbsp;al. 2025</a>, Fig.&nbsp;4.</figcaption>
+          </figure>
+        </article>
+
+        <article class="card card-accent-2">
+          <h3>Star cluster kinematics with the SDSS-V Local Volume Mapper</h3>
+          <p>
+            LVM was designed to map ionised gas, but its integral-field spectra also capture the integrated light of star clusters. I built a pipeline to extract and decontaminate these spectra, and used it to measure line-of-sight velocities for 142 clusters in the Large Magellanic Cloud, accurate to a few km/s (Saroon et&nbsp;al., submitted to A&amp;A).
+          </p>
+          <figure class="card-fig">
+            <div class="card-fig-row"><a href="assets/img/research/lvm-ngc1755.png" target="_blank" rel="noopener"><img src="assets/img/research/lvm-ngc1755.png" width="1984" height="1160" loading="lazy" alt="LVM spectrum of the LMC cluster NGC 1755 from 3600 to 9000 angstroms with the best-fitting pPXF model and residuals"></a></div>
+            <figcaption>LVM spectrum of the LMC cluster NGC&nbsp;1755 (black) with the best-fitting pPXF model (red) and residuals (green). The fit gives a line-of-sight velocity of 293.4&nbsp;±&nbsp;0.5&nbsp;km/s.</figcaption>
+          </figure>
+        </article>
+
+        <article style="grid-column:1/-1" class="card">
+          <h3>Galactic globular clusters</h3>
+          <p>
+            I confirm and characterise new globular cluster candidates found in the VVVX survey, and study their kinematics and dynamics with the KMOS VVVX-GalCen spectroscopic survey.
+          </p>
+          <figure class="card-fig">
+            <div class="card-fig-row"><a href="assets/img/research/fsr1700-rdp.png" target="_blank" rel="noopener" style="flex:1.206 1 0"><img src="assets/img/research/fsr1700-rdp.png" width="667" height="553" loading="lazy" alt="Radial density profile of FSR 1700 with the fitted King model"></a><a href="assets/img/research/fsr1700-cmd.png" target="_blank" rel="noopener" style="flex:1.380 1 0"><img src="assets/img/research/fsr1700-cmd.png" width="1580" height="1145" loading="lazy" alt="VISTA and Gaia colour-magnitude diagrams of FSR 1700 with an 11 Gyr isochrone"></a></div>
+            <figcaption>The globular cluster candidate FSR&nbsp;1700: radial density profile with a King model fit (left), and VISTA and <em>Gaia</em> colour–magnitude diagrams with an 11&nbsp;Gyr isochrone (right). <a href="https://doi.org/10.1051/0004-6361/202450019">Saroon et&nbsp;al. 2024</a>.</figcaption>
+          </figure>
         </article>
       </div>
     </div>
@@ -269,7 +284,7 @@
             <a href="https://arxiv.org/abs/2312.09756">The VISCACHA survey IX. The SMC Southern Bridge in 8D</a>
           </p>
           <p class="pub-authors">Parisi, M.&nbsp;C., Oliveira, R.&nbsp;A.&nbsp;P., Angelo, M., Dias, B., Maia, F., <span class="me">Saroon, S.</span>, et&nbsp;al.</p>
-          <p class="pub-meta">arXiv:2312.09756 · 2023</p>
+          <p class="pub-meta">Monthly Notices of the RAS 527, 10632 · 2024</p>
         </li>
 
         <li class="pub">
@@ -277,18 +292,105 @@
             <a href="https://doi.org/10.48550/ARXIV.2406.16646">The VISTA Variables in the Vía Láctea eXtended (VVVX) ESO public survey: completion of the observations and legacy</a>
           </p>
           <p class="pub-authors">Saito, R.&nbsp;K., Hempel, M., Alonso-García, J., Lucas, P.&nbsp;W., Minniti, D., …, <span class="me">Saroon, S.</span>, et&nbsp;al.</p>
-          <p class="pub-meta">Astronomy &amp; Astrophysics · 2024</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 689, A148 · 2024</p>
         </li>
 
         <li class="pub">
           <p class="pub-title">
-            <a href="https://arxiv.org/abs/2607.28809">SDSS-V Local Volume Mapper (LVM): the integrated light and internal rotation of Omega Centauri</a>
+            <a href="https://doi.org/10.1051/0004-6361/202661121">SDSS-V Local Volume Mapper (LVM): the integrated light and internal rotation of Omega Centauri</a>
           </p>
           <p class="pub-authors">Häberle, M., Bizyaev, D., Boecker, A., Clontz, C., Dias, B., …, <span class="me">Saroon, S.</span>, et&nbsp;al.</p>
-          <p class="pub-meta">arXiv:2607.28809 · 2026</p>
+          <p class="pub-meta">Astronomy &amp; Astrophysics 713, A301 · 2026</p>
         </li>
       </ul>
 
+    </div>
+  </section>
+
+
+  <!-- ===================== Talks & Posters ============================== -->
+  <section class="section section--soft" id="talks">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Talks &amp; Posters</p>
+        <h2>Where this work has been presented</h2>
+      </div>
+
+      <h3>Invited talks</h3>
+      <ul class="timeline">
+        <li><span class="yr">2026</span><span class="what"><a href="https://raaa68.icate.online/participantes/ponentes">68th Annual Meeting of the Argentine Astronomical Association (RAAA)</a> — <em>Argentina</em></span></li>
+        <li><span class="yr">2025</span><span class="what">Pizza Seminar, <em>Pontificia Universidad Católica de Chile</em></span></li>
+        <li><span class="yr">2025</span><span class="what">Students’ Colloquium, <em>Universidad de Chile</em></span></li>
+      </ul>
+
+      <h3 style="margin-top:2.2rem">Contributed talks</h3>
+      <ul class="timeline">
+        <li><span class="yr">2025</span><span class="what">VISCACHA Meeting VI — <em>Chile</em></span></li>
+        <li><span class="yr">2025</span><span class="what">LVM Meeting — <em>Germany</em></span></li>
+        <li><span class="yr">2025</span><span class="what">LVM Science Meeting — <em>Chile</em></span></li>
+        <li><span class="yr">2024</span><span class="what">VISCACHA Meeting V — <em>Brazil</em></span></li>
+        <li><span class="yr">2024</span><span class="what">ADONIS Workshop — <em>Germany</em></span></li>
+        <li><span class="yr">2023</span><span class="what">IAU H1 — The Local Universe Seminars</span></li>
+        <li><span class="yr">2023</span><span class="what">SOCHIAS XVIII — <em>Chile</em></span></li>
+        <li><span class="yr">2020</span><span class="what">Gaia Symposium: DR2 &amp; Beyond — <em>India</em></span></li>
+        <li><span class="yr">2020</span><span class="what">Regional Astronomy Meeting — <em>India</em></span></li>
+      </ul>
+
+      <h3 style="margin-top:2.2rem">Posters</h3>
+      <ul class="timeline">
+        <li><span class="yr">2024</span><span class="what">SOCHIAS XIX — <em>Chile</em></span></li>
+        <li><span class="yr">2023</span><span class="what">SOCHIAS XVIII — <em>Chile</em></span></li>
+        <li><span class="yr">2022</span><span class="what">Gaia Symposium: DR3 &amp; Beyond — <em>India</em></span></li>
+        <li><span class="yr">2021</span><span class="what">Astronomical Society of India Meeting — <em>India</em></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== Experience =================================== -->
+  <section class="section" id="experience">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Experience</p>
+        <h2>Observing, service and awards</h2>
+      </div>
+
+      <h3>Observing proposals</h3>
+      <ul class="timeline">
+        <li><span class="yr">P118</span><span class="what"><strong>PI</strong> — FORS2ward into the Outer LMC: Does the Cluster Rotation Curve Continue to Decline? <em>VLT/FORS2</em> · submitted</span></li>
+        <li><span class="yr">2026B</span><span class="what"><strong>Co-I</strong> — Unveiling the LMC outer rotation curve using star clusters and the age gap. <em>GMOS-South</em> · accepted</span></li>
+        <li><span class="yr">2025B</span><span class="what"><strong>Co-I</strong> — 3D kinematics of the Magellanic Bridge clusters. <em>GMOS-South</em> · 6.5 h awarded</span></li>
+        <li><span class="yr">A14</span><span class="what"><strong>PI</strong> — Detecting blue straggler stars in intermediate-age Magellanic Cloud star clusters. <em>AstroSat/UVIT</em> · 8.3 h</span></li>
+        <li><span class="yr">A13</span><span class="what"><strong>PI</strong> — Detecting blue straggler stars in intermediate-age SMC star clusters. <em>AstroSat/UVIT</em> · 16.6 h</span></li>
+        <li><span class="yr">P112</span><span class="what"><strong>Co-I</strong> — May the FORS be with AM3: a star cluster on the way to evaporation in the SMC. <em>VLT/FORS2</em> · 13 h</span></li>
+        <li><span class="yr">2022B</span><span class="what"><strong>Co-I</strong> — Investigating the impact of environment on the initial mass function with globular clusters. <em>DFOSC, ESO La Silla</em> · 4 nights</span></li>
+      </ul>
+
+      <h3 style="margin-top:2.2rem">Observing runs</h3>
+      <ul class="timeline">
+        <li><span class="yr">2024</span><span class="what">SOAR / SAMI — 13 h, remote</span></li>
+        <li><span class="yr">2022</span><span class="what">Danish 1.54 m / DFOSC — 36 h</span></li>
+        <li><span class="yr">2022</span><span class="what">Blanco 4 m / DECam — 10 h, remote</span></li>
+      </ul>
+
+      <h3 style="margin-top:2.2rem">Service</h3>
+      <ul class="timeline">
+        <li><span class="yr">2026–</span><span class="what">Referee, <em>Astronomy &amp; Astrophysics</em></span></li>
+        <li><span class="yr">2025</span><span class="what">Local Organising Committee, LVM Science Meeting — <em>La Serena, Chile</em></span></li>
+        <li><span class="yr">2025</span><span class="what">Mentor, summer internship for undergraduate and master’s students — <em>Universidad Andrés Bello</em></span></li>
+        <li><span class="yr">2022–24</span><span class="what">Peer reviewer, <em>American Journal of Astronomy &amp; Astrophysics</em></span></li>
+      </ul>
+
+      <h3 style="margin-top:2.2rem">Awards &amp; visits</h3>
+      <ul class="timeline">
+        <li><span class="yr">2025</span><span class="what"><a href="https://noticias.unab.cl/astronomos-del-instituto-de-astrofisica-unab-revelan-el-origen-de-la-pequena-nube-de-magallanes/">Press release</a> on the origin of the Small Magellanic Cloud</span></li>
+        <li><span class="yr">2025</span><span class="what">Research Support Grant — <em>CATA</em></span></li>
+        <li><span class="yr">2025</span><span class="what">Science visit, Pontificia Universidad Católica de Chile — UVIT data reduction and analysis</span></li>
+        <li><span class="yr">2025</span><span class="what">Beca Adelina Scholarship — <em>SOCHIAS, Chile</em></span></li>
+        <li><span class="yr">2024</span><span class="what">Beca Adelina Scholarship — <em>SOCHIAS, Chile</em></span></li>
+        <li><span class="yr">2024</span><span class="what">ADONIS Workshop, MIAPbP — <em>Germany</em></span></li>
+        <li><span class="yr">2023</span><span class="what">Beca Adelina Scholarship — <em>SOCHIAS, Chile</em></span></li>
+        <li><span class="yr">2020</span><span class="what">Visiting Students Research Programme — <em>Indian Institute of Astrophysics</em></span></li>
+      </ul>
     </div>
   </section>
 
@@ -301,6 +403,20 @@
       </div>
 
       <div class="cards">
+        <article class="card card-accent-2">
+          <h3><a href="https://github.com/saroonsasi19/LOBS-StarClusters">LOBS-StarClusters</a></h3>
+          <p class="members-only">Exclusive to SDSS-V members</p>
+          <p>
+            Localised Background Subtraction for star clusters in the SDSS-V Local
+            Volume Mapper: extracts a cluster's integrated spectrum from LVM data,
+            removes the surrounding field-star, gas and sky light, and measures its
+            line-of-sight velocity with pPXF.
+          </p>
+          <p>
+            <a href="mailto:saroonsasi19@gmail.com?subject=LOBS-StarClusters%20access%20request">SDSS-V members can request access by email.</a>
+          </p>
+        </article>
+
         <article class="card card-accent">
           <h3><a href="https://github.com/saroonsasi19/MASC">MASC</a></h3>
           <p>

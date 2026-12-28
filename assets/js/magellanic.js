@@ -121,6 +121,7 @@
   MagellanicSim.prototype.reset = function () {
     var o = this.o, rng = mulberry32(o.seed);
     this.t = 0;
+    this._synced = false;
     this.minMW = Infinity;
     this.minPair = Infinity;
 
@@ -187,6 +188,9 @@
   MagellanicSim.prototype.syncPattern = function () {
     var o = this.o, n = this.nMW;
     var rot = o.mwPatternMyr > 0 ? (2 * Math.PI / o.mwPatternMyr) * this.t : 0;
+    // A non-rotating pattern never changes, so write it once instead of every frame.
+    if (rot === this._syncedRot && this._synced) return;
+    this._syncedRot = rot; this._synced = true;
     var ci = this._ci, si = this._si, cj = this._cj, sj = this._sj;
     var R = this.mwR, PH = this.mwPhi, Z = this.mwZ, p = this.pos;
     for (var i = 0; i < n; i++) {

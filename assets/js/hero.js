@@ -19,7 +19,7 @@
   var small = window.innerWidth < 720;
 
   var sim = new MagellanicSim({
-    nMW:  small ? 2000 : 3400,
+    nMW:  small ? 2800 : 5000,
     nLMC: small ? 1000 : 1700,
     nSMC: small ? 700  : 1100
   });
@@ -31,13 +31,18 @@
     starCount: small ? 110 : 200,
     // camera locked on the Milky Way at the origin, at a fixed scale
     autoFrame: false,
-    fovKpc: small ? 215 : 200,
-    offsetX: 0,
+    // Widened a little and nudged right so the Galaxy clears the header copy: dead
+    // centre at 200 kpc put two thirds of the disc behind the text scrim.
+    fovKpc: small ? 230 : 250,
+    offsetX: small ? 0 : 0.10,
     rotX: -72, rotY: 0
   });
 
-  var MYR_PER_FRAME = 8.0;
-  var visible = true, playing = false, raf = 0;
+  // Paced in simulated time per real second, not per frame: tying it to frames made it
+  // run at double speed on a 120 Hz display. The leftover is carried between frames so
+  // the rate is not quantised to whole 2 Myr steps.
+  var MYR_PER_SECOND = 150;
+  var visible = true, playing = false, raf = 0, lastNow = 0, carry = 0;
 
   function readouts() {
     var rel = Math.round(sim.t - sim.o.tToday);
@@ -52,10 +57,19 @@
     }
   }
 
-  function frame() {
+  function frame(now) {
     raf = 0;
-    if (sim.t >= sim.o.tEnd) { sim.reset(); view.clear(); }
-    sim.stepBy(Math.max(1, Math.round(MYR_PER_FRAME / sim.o.dt)));
+    if (!lastNow) lastNow = now;
+    // clamp: coming back from a hidden tab hands us a huge delta
+    var dtSec = Math.min((now - lastNow) / 1000, 0.1);
+    lastNow = now;
+
+    if (sim.t >= sim.o.tEnd) { sim.reset(); view.clear(); carry = 0; }
+
+    carry += dtSec * MYR_PER_SECOND;
+    var steps = Math.floor(carry / sim.o.dt);
+    if (steps > 0) { carry -= steps * sim.o.dt; sim.stepBy(steps); }
+
     view.draw();
     readouts();
     if (playing && visible && !document.hidden) raf = requestAnimationFrame(frame);
@@ -63,7 +77,7 @@
 
   function sync() {
     var want = playing && visible && !document.hidden;
-    if (want && !raf) raf = requestAnimationFrame(frame);
+    if (want && !raf) { lastNow = 0; raf = requestAnimationFrame(frame); }
     else if (!want && raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 

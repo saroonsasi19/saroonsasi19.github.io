@@ -203,27 +203,42 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
   display: block;
 }
 
-/* Vignette so the header text keeps its contrast over the animation. */
-.hero::after {
+/* No full-frame tint over the animation. Contrast for the header copy comes entirely
+   from the local scrim behind it (.hero-content::before), so the canvas renders at its
+   true brightness everywhere else. */
+
+.hero-content { position: relative; z-index: 2; padding-block: 5rem 6rem; }
+
+/* A soft pool of darkness behind the header copy only. This is what buys the text its
+   contrast, so the vignette above can stay light and let the animation show. It sits at
+   z-index -1 inside .hero-content's own stacking context: behind the text, still above
+   the canvas. */
+.hero-content::before {
   content: "";
   position: absolute;
-  inset: 0;
+  left: -6vw;
+  /* Width is tied to the text column (.hero-role is max-width 38rem) plus the left
+     overhang and a fade margin, NOT to a percentage of the container. At `right: 26%`
+     the scrim fell short of the copy by ~80px at intermediate widths, leaving the end
+     of every line sitting on bare animation. */
+  width: calc(6vw + 38rem + 8rem);
+  max-width: calc(100% + 12vw);
+  top: -2rem;
+  bottom: -2rem;
+  z-index: -1;
   pointer-events: none;
-  /* Deep enough over the left half that the header copy keeps its contrast even when a
-     bright part of the Galaxy drifts behind it — at 0.72 the red highlight fell to
-     1.4:1 against the brightest pixels. */
-  background:
-    linear-gradient(90deg, rgba(5,6,11,0.98) 0%, rgba(5,6,11,0.965) 46%, rgba(5,6,11,0.60) 68%, rgba(5,6,11,0.10) 86%),
-    linear-gradient(0deg,  rgba(5,6,11,0.85) 0%, rgba(5,6,11,0) 45%);
+  /* Deliberately light: the animation should read through the header copy. The text
+     carries its own shadow (below) for legibility, which darkens only right around the
+     glyphs instead of flattening the whole panel. */
+  background: linear-gradient(90deg,
+    rgba(5, 6, 11, 0.46) 0%,
+    rgba(5, 6, 11, 0.42) 85%,
+    rgba(5, 6, 11, 0) 100%);
 }
 
 @media (max-width: 44rem) {
-  .hero::after {
-    background: linear-gradient(0deg, rgba(5,6,11,0.95) 12%, rgba(5,6,11,0.6) 60%, rgba(5,6,11,0.35) 100%);
-  }
+  .hero-content::before { left: -10vw; width: calc(100% + 20vw); }
 }
-
-.hero-content { position: relative; z-index: 2; padding-block: 5rem 6rem; }
 
 /* readout in the top-right corner of the hero */
 .hero-hud {
@@ -319,16 +334,27 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .hero h1 {
   font-size: clamp(2.4rem, 1.6rem + 3.6vw, 4rem);
   margin-bottom: 0.35em;
+  text-shadow:
+    0 2px 4px rgba(5, 6, 11, 0.98),
+    0 0 16px rgba(5, 6, 11, 0.9),
+    0 0 40px rgba(5, 6, 11, 0.7);
+}
+
+.hero .eyebrow {
+  text-shadow: 0 1px 3px rgba(5, 6, 11, 0.98), 0 0 12px rgba(5, 6, 11, 0.9);
 }
 
 .hero-role {
   font-size: 1.06rem;
   /* near-full-strength text: this sits over the animation, so the dimmer body colour
      was not holding up against the brighter parts of the Galaxy */
-  color: #e8ecf8;
+  color: #eef1fa;
   max-width: 38rem;
   margin-bottom: 1rem;
-  text-shadow: 0 1px 10px rgba(5, 6, 11, 0.95), 0 0 26px rgba(5, 6, 11, 0.8);
+  text-shadow:
+    0 1px 2px rgba(5, 6, 11, 0.98),
+    0 0 8px rgba(5, 6, 11, 0.95),
+    0 0 22px rgba(5, 6, 11, 0.85);
 }
 .hero-role:last-of-type { margin-bottom: 1.7rem; }
 .hero-role strong { color: #fff; font-weight: 600; }
@@ -615,6 +641,69 @@ input[type="checkbox"] { accent-color: var(--accent); width: 0.95rem; height: 0.
 }
 .viz-caption strong { color: var(--text-dim); }
 
+
+/* ---------- talks, posters, observing, service ---------------------------- */
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+
+.timeline li {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  color: var(--text-dim);
+}
+.timeline li:last-child { border-bottom: 1px solid var(--line); }
+
+.timeline .yr {
+  flex: 0 0 4.5rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  padding-top: 0.22rem;
+  white-space: nowrap;
+}
+.timeline .what { flex: 1; }
+.timeline .what em { color: var(--text); font-style: normal; }
+.timeline .what strong { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 34rem) {
+  .timeline li { flex-direction: column; gap: 0.2rem; }
+  .timeline .yr { flex: none; padding-top: 0; }
+}
+
+
+/* ---------- reveal on scroll --------------------------------------------- */
+
+/* The .reveal-on class is added by site.js. Without JS these rules never apply, so
+   content renders normally rather than being stuck at opacity 0. */
+.reveal-on .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: opacity, transform;
+}
+
+.reveal-on .reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+
+/* The hero copy is transformed inline by the parallax handler; give it a matching
+   easing so a fast scroll does not look stepped. */
+.hero-content { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on .reveal,
+  .reveal-on .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ---------- footer -------------------------------------------------------- */
 
 .footer {
@@ -655,3 +744,13 @@ input[type="checkbox"] { accent-color: var(--accent); width: 0.95rem; height: 0.
   margin: -1px; padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+
+/* paper figures inside the research cards */
+.card-fig { margin: 1.1rem 0 0; }
+.card-fig-row { display: flex; gap: 0.5rem; align-items: center; background: #fff; border-radius: 6px; padding: 0.4rem; }
+.card-fig-row a { display: block; flex: 1 1 0; min-width: 0; }
+.card-fig-row img { display: block; width: 100%; height: auto; }
+.card-fig figcaption { margin-top: 0.6rem; font-size: 0.8rem; line-height: 1.5; color: var(--text-dim); }
+
+/* access label on code cards */
+.card .members-only { display: inline-block; margin: 0 0 0.7rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--accent); color: #14100a; font-size: 0.75rem; font-weight: 600; }
